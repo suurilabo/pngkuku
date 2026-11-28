@@ -19,11 +19,11 @@
     {id:'secrets',name:'Table secrets',path:'secrets/index.html',max:18,stars:r=>sum(r.lv)},
     {id:'cards',name:'Card game',path:'cards/index.html',max:12,stars:r=>sum(r.lv)}
   ];
-  /* Ranks 20 (first) to 1 (top), like abacus grades. Stars from any game count, so a child can start anywhere.
-     Early ranks come quickly (one game gives one or two), later ones slowly. From rank 15 the stars must come from at least 2 games, from rank 10 from at least 3,
+  /* Ranks 15 (first) to 1 (top), like abacus grades. Stars from any game count, so a child can start anywhere.
+     One session reaches the first rank (15) at most; later ranks come slowly. From rank 14 the stars must come from at least 2 games, from rank 10 from at least 3,
      and from rank 5 every game needs at least 3 stars, so one game alone is not enough. */
-  const RANKS=[[20,2],[19,4],[18,7],[17,10],[16,13],[15,17],[14,21],[13,25],[12,29],[11,33],[10,37],[9,41],[8,46],[7,51],[6,56],[5,61],[4,66],[3,71],[2,75],[1,79]];
-  const RULE=r=>r<=5?{each:3}:r<=10?{games:3}:r<=15?{games:2}:{};
+  const RANKS=[[15,2],[14,8],[13,13],[12,18],[11,23],[10,28],[9,33],[8,38],[7,44],[6,50],[5,56],[4,62],[3,68],[2,74],[1,79]];
+  const RULE=r=>r<=5?{each:3}:r<=10?{games:3}:r<=14?{games:2}:{};
   /* the medal game is not counted in stars: it gives bronze, silver and gold medals */
   const MEDALS=['','Bronze','Silver','Gold'];
   const KK={
@@ -39,7 +39,7 @@
       if(R.each&&per.some(x=>x<R.each))block=`Get ${R.each} stars in every game`;
       const prevNeed=(RANKS.find(([q])=>q===cur)||[0,0])[1];
       return{rank:r,need,gap,block,frac:Math.max(0,Math.min(1,(t-prevNeed)/Math.max(1,need-prevNeed)))};},
-    badge(r,size){size=size||44;const t=r>20?'–':r;const col=r<=5?'#ffb703':r<=10?'#a66cff':r<=15?'#4aa3df':'#2fa86b';
+    badge(r,size){size=size||44;const t=r>20?'–':r;const col=r<=4?'#ffb703':r<=8?'#a66cff':r<=12?'#4aa3df':'#2fa86b';
       return`<svg viewBox="0 0 48 54" width="${size}" height="${size*54/48}" aria-label="${r>20?'No rank yet':'Rank '+r}"><path d="M24 2L45 10V28C45 41 35 49 24 52C13 49 3 41 3 28V10Z" fill="${col}" stroke="rgba(0,0,0,.18)" stroke-width="2"/><path d="M24 7L40 13V28C40 38 32 44 24 47C16 44 8 38 8 28V13Z" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><text x="24" y="${String(t).length>1?33:34}" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="600" font-size="${String(t).length>1?18:21}" fill="#fff">${t}</text></svg>`;},
     rankUp(now,from){
       const p=KK.player();const o=document.createElement('div');o.className='kkrank';
