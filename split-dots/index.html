@@ -154,7 +154,7 @@ h1,.note{display:none}
 .parts{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 14px;margin-bottom:12px}
 .ways{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ways span{font:600 15px Fredoka,sans-serif;background:var(--key);border-radius:12px;padding:3px 10px}
-@media(max-width:819px){.parts{padding:6px 12px;margin-bottom:6px;border-radius:16px}.prow{font-size:24px;min-height:40px}.prow .box{height:42px;width:70px;font-size:26px}.chips{grid-template-columns:repeat(6,minmax(0,1fr))}.chip{font-size:15px}}
+@media(max-width:819px){.parts{padding:6px 12px;margin-bottom:6px;border-radius:16px}.prow{font-size:24px;min-height:40px}.prow .box{height:42px;width:70px;font-size:26px}.chips{grid-template-columns:repeat(7,minmax(0,1fr))}.chip{font-size:18px}}
 </style>
 </head>
 <body>
@@ -189,17 +189,17 @@ h1,.note{display:none}
       <div class="keys" id="keys"></div>
     </div>
   </div>
-  <p class="note">Prototype. Follows the PNG Grade 2 textbook (Multiplication more than 9 × 9) and Grade 3 (Rules of Multiplication): split a fact into facts you know.</p>
+  <p class="note">Prototype. Follows the PNG Grade 3 textbook (Rules of Multiplication, pp. 50–52) and Grade 2 (Multiplication more than 9 × 9): split a fact into two facts you know.</p>
 </div>
 <div class="fx" id="fx"></div>
 <script>
 {
-const PROBLEMS=[[7,6],[8,7],[6,8],[9,4],[4,12],[3,13]];
+const TABLES=[3,4,5,6,7,8,9];
 const PRAISE=['Great job!','Well done!','Wonderful!','You got it!','Super!','Nice thinking!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 const T={
-  first:(c,k)=>`There are <b>${c}</b> dots on each tray. Here are <b>${k}</b> trays. How many dots altogether?`,
-  cut:'Tap between the dots to cut them into two parts you know.',
+  first:(c,k)=>`There are <b>${c}</b> rugby balls in each bag. Here are <b>${k}</b> bags. How many balls altogether?`,
+  cut:'Tap between the balls to cut them into two parts you know.',
   short:(c,k)=>`<b>${c} × ${k}</b>. Cut it into two parts you know!`,
   parts:'Now find the red part and the gold part.',
   goodA:()=>`${praise()} Now the gold part.`,
@@ -208,15 +208,17 @@ const T={
   trySum:(a,b)=>`Almost! Add ${a} and ${b}.`,
   known:'You used facts you know. Clever!',
   done:(c,k,p)=>`Hooray! ${c} × ${k} = ${p}`,
-  another:'Another way', next:'Next', ways:'Your ways'
+  tableDone:(c)=>`You did the whole ${c}s table!`,
+  another:'Another way', next:'Next', nextTable:'Next table', ways:'Your ways'
 };
 const $=id=>document.getElementById(id);
 const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const fx=v=>Math.round(v*10)/10;
 let st={},lastSay='',talkT=0,seen={};
-const ways=PROBLEMS.map(()=>[]);
-const cur=()=>PROBLEMS[st.p];
-function load(i){st={p:i,cut:null,step:'cut',input:'',ok:{},hint:null,msg:'',mk:'',wait:false};render();}
+const ways={},fin={};
+const cur=()=>[st.t,st.n];
+const wkey=()=>st.t+'x'+st.n;
+function load(t,n){st={t,n:n||3,cut:null,step:'cut',input:'',ok:{},hint:null,msg:'',mk:'',wait:false};if(!ways[wkey()])ways[wkey()]=[];render();}
 function parts(){
   const [c,k]=cur(),q=st.cut.k;
   return st.cut.d==='v'?[[c,q],[c,k-q]]:[[q,k],[c-q,k]];
@@ -227,15 +229,16 @@ function geo(){const [c,k]=cur();return{W:2*PAD+k*U+(k-1)*G,H:TOP+c*U+40,c,k};}
 const colX=j=>PAD+j*(U+G);
 function scene(){
   const {W,H,c,k}=geo(),svg=$('scene'),pr=st.cut?parts():null;
-  let o=`<rect width="${W}" height="${H}" fill="#e9f5ff"/>`;
+  let o=`<rect width="${W}" height="${H}" fill="#e3f5da"/>`;
   for(let j=0;j<k;j++){
-    o+=`<rect x="${colX(j)-4}" y="${TOP-6}" width="${U+8}" height="${c*U+12}" rx="14" fill="#ffffff" stroke="#cfe3f3" stroke-width="2"/>`;
+    o+=`<rect x="${colX(j)-4}" y="${TOP-6}" width="${U+8}" height="${c*U+12}" rx="14" fill="#ffffff" stroke="#9fd18a" stroke-width="2"/><path d="${[...Array(c*2)].map((_,q)=>`M${colX(j)-2} ${TOP+q*U/2}l${U+4} ${U/2}`).join('')}" stroke="#d8eccf" stroke-width="1.5" fill="none"/>`;
   }
   for(let j=0;j<k;j++)for(let i=0;i<c;i++){
     let f='#4aa3df',dim=false;
     if(st.cut){const inA=st.cut.d==='v'?j<st.cut.k:i<st.cut.k;f=inA?'#ff7a59':'#ffb703';if(st.hint&&st.hint!==(inA?'a':'b'))dim=true;}
     const x=colX(j)+U/2,y=TOP+i*U+U/2;
-    o+=`<g opacity="${dim?.3:1}"><circle cx="${x}" cy="${y}" r="${U*.36}" fill="${f}"/><circle cx="${fx(x-U*.12)}" cy="${fx(y-U*.12)}" r="${U*.1}" fill="#fff" opacity=".55"/></g>`;
+    const bf=st.cut?f:'#a0522d',bs=st.cut?'rgba(0,0,0,.25)':'#6b3419';
+    o+=`<g opacity="${dim?.3:1}" transform="rotate(-28 ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${U*.43}" ry="${U*.27}" fill="${bf}" stroke="${bs}" stroke-width="1.6"/><path d="M${fx(x-U*.17)} ${y}H${fx(x+U*.17)}M${fx(x-U*.09)} ${fx(y-U*.07)}v${fx(U*.14)}M${x} ${fx(y-U*.07)}v${fx(U*.14)}M${fx(x+U*.09)} ${fx(y-U*.07)}v${fx(U*.14)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${fx(x-U*.16)}" cy="${fx(y-U*.09)}" rx="${fx(U*.09)}" ry="${fx(U*.04)}" fill="#fff" opacity=".35"/></g>`;
   }
   if(st.hint&&st.cut){
     const P=st.hint==='a'?pr[0]:pr[1],[u,n]=P;
@@ -250,9 +253,9 @@ function scene(){
   if(st.step==='cut'&&!st.cut)o+=`<g opacity=".55">${[...Array(k-1)].map((_,j)=>`<path d="M${colX(j+1)-G/2-5} 2l5 7l5-7" fill="#62708a"/>`).join('')}${[...Array(c-1)].map((_,i)=>`<path d="M2 ${TOP+(i+1)*U-5}l7 5l-7 5" fill="#62708a"/>`).join('')}</g>`;
   o+=`<line id="ghost" stroke="#62708a" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.setAttribute('aria-label',`${k} trays with ${c} dots on each`);
+  svg.setAttribute('aria-label',`${k} bags with ${c} rugby balls in each`);
   svg.innerHTML=o;
-  svg.parentElement.style.background='#e9f5ff';
+  svg.parentElement.style.background='#e3f5da';
 }
 function gapAt(ev){
   const {c,k}=geo(),svg=$('scene'),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
@@ -283,17 +286,17 @@ function panel(){
   let h=`<div class="parts"><div class="prow"><span class="tag" style="background:#ff7a59"></span>${a1} × ${a2} = ${box('a')}</div><div class="prow ${st.ok.a==null&&st.step!=='a'?'':''}"><span class="tag" style="background:#ffb703"></span>${b1} × ${b2} = ${box('b')}</div>`;
   if(st.ok.a!=null&&st.ok.b!=null)h+=`<div class="prow"><span class="tag" style="background:#273449"></span>${st.ok.a} + ${st.ok.b} = ${box('t')}</div>`;
   h+='</div>';
-  if(st.step==='done'){const [c,k]=cur(),w=ways[st.p];h=`<div class="sum"><div class="medal">★★★</div><p class="big">${T.done(c,k,c*k)}</p><p>${c} × ${k} = ${a1} × ${a2} + ${b1} × ${b2}</p><div class="ways">${w.map(x=>`<span>${x}</span>`).join('')}</div></div>`;}
+  if(st.step==='done'){const [c,k]=cur(),w=ways[wkey()];h=`<div class="sum"><div class="medal">★★★</div><p class="big">${k===9?T.tableDone(c):T.done(c,k,c*k)}</p><p>${c} × ${k} = ${a1} × ${a2} + ${b1} × ${b2}</p><div class="ways">${w.map(x=>`<span>${x}</span>`).join('')}</div></div>`;}
   el.innerHTML=h;
 }
-function chips(){$('chips').innerHTML=PROBLEMS.map(([c,k],i)=>`<button class="chip wide${ways[i].length?' fin':''}" aria-pressed="${i===st.p}" data-i="${i}">${c}×${k}</button>`).join('');}
+function chips(){$('chips').innerHTML=TABLES.map(t=>`<button class="chip${fin[t]?' fin':''}" aria-pressed="${t===st.t}" data-t="${t}">${t}<span class="s">s</span></button>`).join('');}
 function render(){
   const [c,k]=cur();chips();
-  $('task').innerHTML=!seen[st.p]?T.first(c,k):T.short(c,k);
+  $('task').innerHTML=!seen[st.t]?T.first(c,k):T.short(c,k);
   $('msg').textContent=st.msg||(!st.cut?T.cut:'');$('msg').className='m '+st.mk;
   scene();panel();
   const acts=$('acts');acts.innerHTML='';
-  if(st.step==='done')acts.innerHTML=`<button class="btn main" id="again">${T.another}</button><button class="btn" id="next">${T.next}</button>`;
+  if(st.step==='done')acts.innerHTML=`<button class="btn main" id="next">${st.n<9?T.next+' (×'+(st.n+1)+')':T.nextTable}</button><button class="btn" id="again">${T.another}</button>`;
   $('keys').classList.toggle('hide',st.step==='cut'||st.step==='done');
   acts.classList.toggle('wait',st.step!=='done');
   const say=$('task').textContent+'|'+$('msg').textContent;
@@ -308,9 +311,9 @@ function ok(){
     else{st.hint=st.step;st.msg=T.tryPart(u);st.mk='try';sfx('try');}
   }else if(st.step==='t'){
     const [c,k]=cur();
-    if(v===c*k){st.ok.t=v;st.step='done';seen[st.p]=1;
-      const key=[[a1,a2],[b1,b2]].sort((x,y)=>y[0]*y[1]-x[0]*x[1]).map(([u,n])=>`${u} × ${n}`).join(' + ');if(!ways[st.p].includes(key))ways[st.p].push(key);
-      const known=[a1,a2,b1,b2].every(x=>x<=10);st.msg=known?T.known:'';st.mk='good';sfx('fan');render();cheer(26);return;}
+    if(v===c*k){st.ok.t=v;st.step='done';seen[st.t]=1;if(k===9)fin[c]=1;
+      const key=[[a1,a2],[b1,b2]].sort((x,y)=>y[0]*y[1]-x[0]*x[1]).map(([u,n])=>`${u} × ${n}`).join(' + ');if(!ways[wkey()].includes(key))ways[wkey()].push(key);
+      const known=[a1,a2,b1,b2].every(x=>x<=10);st.msg=known?T.known:'';st.mk='good';sfx('fan');render();cheer(k===9?34:20);return;}
     st.msg=T.trySum(st.ok.a,st.ok.b);st.mk='try';sfx('try');
   }
   render();
@@ -354,16 +357,16 @@ function cheer(n){
   const b=$('bird');b.classList.remove('happy');void b.getBoundingClientRect();b.classList.add('happy');
 }
 $('keys').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button class="key${k==='OK'?' go':''}" data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)load(+b.dataset.i);});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)load(+b.dataset.t,3);});
 $('keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k);});
 $('scene').addEventListener('pointerup',e=>setCut(gapAt(e)));
 $('scene').addEventListener('pointermove',ghost);
 $('scene').addEventListener('pointerleave',()=>{const g=$('ghost');if(g)g.setAttribute('opacity','0');});
-$('acts').addEventListener('click',e=>{if(e.target.id==='again'){st.cut=null;st.step='cut';st.ok={};st.msg='';st.mk='';render();}if(e.target.id==='next')load((st.p+1)%PROBLEMS.length);});
+$('acts').addEventListener('click',e=>{if(e.target.id==='again'){st.cut=null;st.step='cut';st.ok={};st.msg='';st.mk='';render();}if(e.target.id==='next'){if(st.n<9)load(st.t,st.n+1);else load(TABLES[(TABLES.indexOf(st.t)+1)%TABLES.length],3);}});
 document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('OK');});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('btt-sound',soundOn?'on':'off')}catch(e){}sndIcon();if(soundOn)sfx('pop');});
 sndIcon();
-load(0);
+load(3,3);
 }
 </script>
 </body>
