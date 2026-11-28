@@ -13,9 +13,9 @@
    COLOUR soft sky ground, white cards with pastel edges, coral, leaf green and sunny yellow
    TYPE Fredoka for numbers and titles, Nunito for words
    LAYOUT phone: bird and bubble, scene, table, keypad; wide: scene left, table and keypad right */
-:root{color-scheme:light dark;--bg:light-dark(#eef7ff,#14202b);--bg2:light-dark(#ffffff,#18242f);--card:light-dark(#ffffff,#1d2b38);--ink:light-dark(#273449,#eef3f8);--soft:light-dark(#62708a,#a9b7c6);--line:light-dark(#d6e6f5,#2c3e50);--coral:light-dark(#ff7a59,#ff8f73);--leaf:light-dark(#2fa86b,#5fd39a);--sun:light-dark(#ffb703,#ffc93c);--sky:light-dark(#4aa3df,#7cc0ee);--key:light-dark(#f4f9ff,#223344)}
+:root{color-scheme:light;--bg:#e6f6e9;--bg2:#ffffff;--card:#ffffff;--ink:#273449;--soft:#62708a;--line:#d6e6f5;--coral:#ff7a59;--leaf:#2fa86b;--sun:#ffb703;--sky:#4aa3df;--key:#f4f9ff}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:linear-gradient(var(--bg),var(--bg2) 420px);background-color:var(--bg2);color:var(--ink);font:500 18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -43,8 +43,8 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .fig svg{display:block;width:100%;height:auto;max-height:52vh}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{min-height:52px;padding:0 22px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 19px Fredoka,sans-serif;cursor:pointer}
-.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--coral) 60%,#000)}
-.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--coral) 60%,#000)}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 #994935}
+.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 #994935}
 .btn[disabled]{opacity:.35;cursor:default;box-shadow:none}
 .tbl{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 14px;margin-bottom:12px}
 .tbl h2{font:600 18px Fredoka,sans-serif;margin:2px 0 6px;color:var(--soft)}
@@ -52,19 +52,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .r.later{color:var(--line)}
 .r .ex{white-space:nowrap}
 .box{width:64px;height:44px;border-radius:14px;border:2px dashed var(--line);background:var(--key);color:var(--ink);font:600 24px Fredoka,sans-serif;display:inline-flex;align-items:center;justify-content:center}
-.box.on{border:2.5px solid var(--sky);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 22%,transparent)}
+.box.on{border:2.5px solid var(--sky);background:var(--card);box-shadow:0 0 0 4px rgba(74,163,223,0.22)}
 .box.good{border-color:transparent;background:transparent;color:var(--leaf);justify-content:flex-start}
-.plus{font:600 16px Fredoka,sans-serif;color:#b47b00;background:color-mix(in srgb,var(--sun) 28%,transparent);border-radius:12px;padding:0 8px;justify-self:start;white-space:nowrap}
+.plus{font:600 16px Fredoka,sans-serif;color:#b47b00;background:rgba(255,183,3,0.28);border-radius:12px;padding:0 8px;justify-self:start;white-space:nowrap}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .key{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 26px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-.key.go{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--leaf) 60%,#000)}
+.key.go{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 0 #1c6540}
 .quiz{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .quiz .q{font:600 clamp(34px,8vw,46px)/1.1 Fredoka,sans-serif;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .quiz .q .box{width:88px;height:60px;font-size:34px}
 .stars{display:flex;gap:4px;margin-top:10px;font-size:22px;line-height:1;color:var(--line)}
 .stars .on{color:var(--sun)}
-.sum{border-radius:22px;padding:16px;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);margin-bottom:12px;text-align:center}
+.sum{border-radius:22px;padding:16px;background:#ffefc8;border:2px solid var(--sun);margin-bottom:12px;text-align:center}
 .sum p{margin:0 0 6px}
 .big{font:600 clamp(26px,6vw,34px)/1.15 Fredoka,sans-serif}
 .medal{font-size:46px;line-height:1;color:var(--sun)}
@@ -113,7 +113,7 @@ h1,.note{display:none}
 .sum .big{font-size:22px}
 .sum p{font-size:15px;margin:0 0 4px}
 }
-.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fx{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden;z-index:9}
 .fx i{position:absolute;width:12px;height:12px;border-radius:3px}
 @media(prefers-reduced-motion:no-preference){
 .new{animation:pop .45s cubic-bezier(.3,1.5,.6,1);transform-box:fill-box;transform-origin:center}
@@ -129,6 +129,8 @@ h1,.note{display:none}
 @keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-12px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
 .fx i{animation:fly 1.2s ease-out forwards}
 .bird.talking .jaw{animation:talk .2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:63px 34px}
+.kang.talking .jaw{animation:munch .2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes munch{from{transform:scaleY(.4)}to{transform:scaleY(1.3)}}
 @keyframes talk{from{transform:rotate(0)}to{transform:rotate(22deg)}}
 .spin{animation:spin 1.1s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -164,19 +166,21 @@ h1,.note{display:none}
   <div class="grid">
     <div>
       <div class="talk">
-        <svg class="bird" id="bird" viewBox="0 0 80 80" aria-hidden="true">
+        <svg class="bird kang" id="bird" viewBox="0 0 80 80" aria-hidden="true">
           <g class="body">
-            <path d="M18 52C6 62 4 74 10 78C12 70 18 64 26 60Z" fill="#e85d04"/>
-            <path d="M22 56C16 70 20 78 26 79C24 70 28 64 32 60Z" fill="#ff7a59"/>
-            <ellipse cx="42" cy="50" rx="22" ry="20" fill="#ffb703"/>
-            <ellipse cx="46" cy="56" rx="13" ry="11" fill="#ffe8a3"/>
-            <path d="M30 46C34 36 46 40 44 50C38 52 32 50 30 46Z" fill="#f28c00"/>
-            <circle cx="50" cy="28" r="16" fill="#ffb703"/>
-            <path d="M46 13C44 6 48 3 50 4C50 8 50 10 49 13ZM52 12C53 5 58 4 59 6C57 9 55 11 53 13ZM43 15C38 9 40 6 42 6C44 9 45 12 45 15Z" fill="#e85d04"/>
-            <circle cx="55" cy="26" r="5.5" fill="#273449"/>
-            <circle cx="57" cy="24" r="1.8" fill="#fff"/>
-            <path d="M63 28L77 33L63 34Z" fill="#f28c00"/><path class="jaw" d="M63 34L74 34.5L63 39Z" fill="#e07800"/>
-            <circle cx="48" cy="34" r="3.5" fill="#ff8fa3" opacity=".7"/>
+            <path d="M14 70C4 66 2 52 10 50C12 58 16 62 24 64Z" fill="#8a3b1c"/>
+            <ellipse cx="38" cy="58" rx="20" ry="17" fill="#b5532a"/>
+            <ellipse cx="38" cy="62" rx="12" ry="11" fill="#f3d9a4"/>
+            <circle cx="24" cy="16" r="8" fill="#b5532a"/><circle cx="24" cy="16" r="4.5" fill="#f3d9a4"/>
+            <circle cx="56" cy="16" r="8" fill="#b5532a"/><circle cx="56" cy="16" r="4.5" fill="#f3d9a4"/>
+            <circle cx="40" cy="32" r="18" fill="#b5532a"/>
+            <ellipse cx="40" cy="40" rx="10" ry="8" fill="#f3d9a4"/>
+            <circle cx="33" cy="29" r="3.6" fill="#273449"/><circle cx="34.2" cy="27.8" r="1.2" fill="#fff"/>
+            <circle cx="47" cy="29" r="3.6" fill="#273449"/><circle cx="48.2" cy="27.8" r="1.2" fill="#fff"/>
+            <ellipse cx="40" cy="36" rx="3" ry="2.2" fill="#3b2418"/>
+            <ellipse class="jaw" cx="40" cy="42" rx="3.4" ry="2.4" fill="#7a2e2e"/>
+            <circle cx="28" cy="38" r="3" fill="#ff8fa3" opacity=".6"/><circle cx="52" cy="38" r="3" fill="#ff8fa3" opacity=".6"/>
+            <ellipse cx="26" cy="74" rx="7" ry="4" fill="#8a3b1c"/><ellipse cx="50" cy="74" rx="7" ry="4" fill="#8a3b1c"/>
           </g>
         </svg>
         <div class="bubble" aria-live="polite"><button class="snd" id="snd" aria-label="Sound on" aria-pressed="true"></button><p class="q" id="task"></p><p class="m" id="msg"></p></div>
@@ -192,13 +196,14 @@ h1,.note{display:none}
   <p class="note">Prototype. Follows the PNG Grade 3 textbook (Rules of Multiplication, pp. 50–52) and Grade 2 (Multiplication more than 9 × 9): split a fact into two facts you know.</p>
 </div>
 <div class="fx" id="fx"></div>
+<script src="../store.js"></script>
 <script>
 {
 const TABLES=[3,4,5,6,7,8,9];
 const PRAISE=['Great job!','Well done!','Wonderful!','You got it!','Super!','Nice thinking!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 const T={
-  first:(c,k)=>`There are <b>${c}</b> rugby balls in each bag. Here are <b>${k}</b> bags. How many balls altogether?`,
+  first:(c,k)=>`There are <b>${c}</b> rugby balls in each row. Here are <b>${k}</b> rows. How many balls altogether?`,
   cut:'Tap between the balls to cut them into two parts you know.',
   short:(c,k)=>`<b>${c} × ${k}</b>. Cut it into two parts you know!`,
   parts:'Now find the red part and the gold part.',
@@ -215,62 +220,59 @@ const $=id=>document.getElementById(id);
 const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const fx=v=>Math.round(v*10)/10;
 let st={},lastSay='',talkT=0,seen={};
-const ways={},fin={};
+const R=window.KK?KK.rec('split'):{};R.fin=R.fin||{};R.two=R.two||{};R.ways=R.ways||{};const ways=R.ways,fin=R.fin;if(window.KK)KK.bar();
 const cur=()=>[st.t,st.n];
 const wkey=()=>st.t+'x'+st.n;
 function load(t,n){st={t,n:n||3,cut:null,step:'cut',input:'',ok:{},hint:null,msg:'',mk:'',wait:false};if(!ways[wkey()])ways[wkey()]=[];render();}
 function parts(){
   const [c,k]=cur(),q=st.cut.k;
-  return st.cut.d==='v'?[[c,q],[c,k-q]]:[[q,k],[c-q,k]];
+  return st.cut.d==='h'?[[c,q],[c,k-q]]:[[q,k],[c-q,k]];
 }
-/* geometry: k trays side by side, each a column of c dots */
-const U=34,G=14,PAD=20,TOP=18;
-function geo(){const [c,k]=cur();return{W:2*PAD+k*U+(k-1)*G,H:TOP+c*U+40,c,k};}
-const colX=j=>PAD+j*(U+G);
+/* geometry: one grass field; k rows (one row = one group), c balls in each row */
+const U=40,PAD=22,TOP=20,LAB=48;
+function geo(){const [c,k]=cur();return{W:2*PAD+c*U+LAB,H:2*TOP+k*U,c,k};}
+const bx=i=>PAD+i*U, by=r=>TOP+r*U;
 function scene(){
   const {W,H,c,k}=geo(),svg=$('scene'),pr=st.cut?parts():null;
-  let o=`<rect width="${W}" height="${H}" fill="#e3f5da"/>`;
-  for(let j=0;j<k;j++){
-    o+=`<rect x="${colX(j)-4}" y="${TOP-6}" width="${U+8}" height="${c*U+12}" rx="14" fill="#ffffff" stroke="#9fd18a" stroke-width="2"/><path d="${[...Array(c*2)].map((_,q)=>`M${colX(j)-2} ${TOP+q*U/2}l${U+4} ${U/2}`).join('')}" stroke="#d8eccf" stroke-width="1.5" fill="none"/>`;
-  }
-  for(let j=0;j<k;j++)for(let i=0;i<c;i++){
-    let f='#4aa3df',dim=false;
-    if(st.cut){const inA=st.cut.d==='v'?j<st.cut.k:i<st.cut.k;f=inA?'#ff7a59':'#ffb703';if(st.hint&&st.hint!==(inA?'a':'b'))dim=true;}
-    const x=colX(j)+U/2,y=TOP+i*U+U/2;
-    const bf=st.cut?f:'#a0522d',bs=st.cut?'rgba(0,0,0,.25)':'#6b3419';
-    o+=`<g opacity="${dim?.3:1}" transform="rotate(-28 ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${U*.43}" ry="${U*.27}" fill="${bf}" stroke="${bs}" stroke-width="1.6"/><path d="M${fx(x-U*.17)} ${y}H${fx(x+U*.17)}M${fx(x-U*.09)} ${fx(y-U*.07)}v${fx(U*.14)}M${x} ${fx(y-U*.07)}v${fx(U*.14)}M${fx(x+U*.09)} ${fx(y-U*.07)}v${fx(U*.14)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${fx(x-U*.16)}" cy="${fx(y-U*.09)}" rx="${fx(U*.09)}" ry="${fx(U*.04)}" fill="#fff" opacity=".35"/></g>`;
+  let o=`<defs><pattern id="mow" width="${2*U}" height="${2*U}" patternUnits="userSpaceOnUse" x="${PAD}" y="${TOP}"><rect width="${2*U}" height="${2*U}" fill="#7cc46b"/><rect width="${U}" height="${U}" fill="#86cf74"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#86cf74"/></pattern></defs>`;
+  o+=`<rect width="${W}" height="${H}" fill="#6dbb5d"/><rect x="${PAD-8}" y="${TOP-8}" width="${c*U+16}" height="${k*U+16}" rx="10" fill="url(#mow)" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>`;
+  for(let r=0;r<k;r++)for(let i=0;i<c;i++){
+    let f='#a0522d',dim=false;
+    if(st.cut){const inA=st.cut.d==='h'?r<st.cut.k:i<st.cut.k;f=inA?'#ff7a59':'#ffb703';if(st.hint&&st.hint!==(inA?'a':'b'))dim=true;}
+    const x=bx(i)+U/2,y=by(r)+U/2,bs=st.cut?'rgba(0,0,0,.25)':'#6b3419';
+    o+=`<ellipse cx="${x}" cy="${y+U*.24}" rx="${U*.32}" ry="${U*.08}" fill="#000" opacity="${dim?.05:.15}"/><g opacity="${dim?.3:1}" transform="rotate(-28 ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${U*.4}" ry="${U*.25}" fill="${f}" stroke="${bs}" stroke-width="1.6"/><path d="M${fx(x-U*.16)} ${y}H${fx(x+U*.16)}M${fx(x-U*.08)} ${fx(y-U*.065)}v${fx(U*.13)}M${x} ${fx(y-U*.065)}v${fx(U*.13)}M${fx(x+U*.08)} ${fx(y-U*.065)}v${fx(U*.13)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${fx(x-U*.15)}" cy="${fx(y-U*.08)}" rx="${fx(U*.08)}" ry="${fx(U*.035)}" fill="#fff" opacity=".35"/></g>`;
   }
   if(st.hint&&st.cut){
     const P=st.hint==='a'?pr[0]:pr[1],[u,n]=P;
-    for(let t=0;t<n;t++){const j=st.cut.d==='v'?(st.hint==='a'?t:st.cut.k+t):t;const x=colX(j)+U/2;
-      o+=`<rect x="${x-20}" y="${TOP+c*U+10}" width="40" height="22" rx="11" fill="#fff" stroke="#ffb703" stroke-width="2"/><text x="${x}" y="${TOP+c*U+26}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#273449">${u*(t+1)}</text>`;}
+    for(let t=0;t<n;t++){const r=st.cut.d==='h'?(st.hint==='a'?t:st.cut.k+t):t;const y=by(r)+U/2;
+      o+=`<rect x="${PAD+c*U+10}" y="${y-12}" width="40" height="24" rx="12" fill="#fff" stroke="#ffb703" stroke-width="2"/><text x="${PAD+c*U+30}" y="${y+6}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="16" fill="#273449">${u*(t+1)}</text>`;}
   }
   if(st.cut){
     const q=st.cut.k;
-    o+=st.cut.d==='v'?`<line class="cutline" x1="${colX(q)-G/2}" x2="${colX(q)-G/2}" y1="2" y2="${TOP+c*U+10}" stroke="#273449" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>`
-      :`<line class="cutline" x1="4" x2="${W-4}" y1="${TOP+q*U}" y2="${TOP+q*U}" stroke="#273449" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>`;
+    o+=st.cut.d==='h'?`<line class="cutline" x1="${PAD-12}" x2="${PAD+c*U+12}" y1="${by(q)}" y2="${by(q)}" stroke="#fff" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>`
+      :`<line class="cutline" x1="${bx(q)}" x2="${bx(q)}" y1="${TOP-12}" y2="${TOP+k*U+12}" stroke="#fff" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>`;
   }
-  if(st.step==='cut'&&!st.cut)o+=`<g opacity=".55">${[...Array(k-1)].map((_,j)=>`<path d="M${colX(j+1)-G/2-5} 2l5 7l5-7" fill="#62708a"/>`).join('')}${[...Array(c-1)].map((_,i)=>`<path d="M2 ${TOP+(i+1)*U-5}l7 5l-7 5" fill="#62708a"/>`).join('')}</g>`;
-  o+=`<line id="ghost" stroke="#62708a" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>`;
+  if(st.step==='cut'&&!st.cut)o+=`<g fill="#fff" opacity=".8">${[...Array(c-1)].map((_,i)=>`<path d="M${bx(i+1)-5} 3l5 7l5-7z"/>`).join('')}${[...Array(k-1)].map((_,r)=>`<path d="M3 ${by(r+1)-5}l7 5l-7 5z"/>`).join('')}</g>`;
+  o+=`<line id="ghost" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.setAttribute('aria-label',`${k} bags with ${c} rugby balls in each`);
+  svg.setAttribute('aria-label',`${k} rows with ${c} rugby balls in each row`);
   svg.innerHTML=o;
-  svg.parentElement.style.background='#e3f5da';
+  svg.parentElement.style.background='#6dbb5d';
 }
 function gapAt(ev){
   const {c,k}=geo(),svg=$('scene'),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
   const q=pt.matrixTransform(svg.getScreenCTM().inverse());
-  const gx=(q.x-PAD+G/2)/(U+G),gy=(q.y-TOP)/U;
+  const gx=(q.x-PAD)/U,gy=(q.y-TOP)/U;
   const kx=Math.round(gx),ky=Math.round(gy),dx=Math.abs(gx-kx),dy=Math.abs(gy-ky);
-  const okX=kx>0&&kx<k&&gy>-0.5&&gy<c+0.5,okY=ky>0&&ky<c&&gx>-0.3&&gx<k+0.3;
-  if(okX&&(!okY||dx*1.4<=dy)&&dx<0.42)return{d:'v',k:kx};
-  if(okY&&dy<0.4)return{d:'h',k:ky};
+  const okX=kx>0&&kx<c&&gy>-0.5&&gy<k+0.5,okY=ky>0&&ky<k&&gx>-0.5&&gx<c+0.5;
+  if(okX&&(!okY||dx<dy)&&dx<0.38)return{d:'v',k:kx};
+  if(okY&&dy<0.38)return{d:'h',k:ky};
   return null;
 }
-function ghost(ev){const g=$('ghost');if(!g)return;const h=gapAt(ev),{W,c}=geo();
+function ghost(ev){const g=$('ghost');if(!g)return;const h=gapAt(ev),{c,k}=geo();
   if(!h||st.step==='done'){g.setAttribute('opacity','0');return;}
-  if(h.d==='v'){const x=colX(h.k)-G/2;g.setAttribute('x1',x);g.setAttribute('x2',x);g.setAttribute('y1',2);g.setAttribute('y2',TOP+c*U+10);}
-  else{const y=TOP+h.k*U;g.setAttribute('x1',4);g.setAttribute('x2',W-4);g.setAttribute('y1',y);g.setAttribute('y2',y);}
+  if(h.d==='v'){const x=bx(h.k);g.setAttribute('x1',x);g.setAttribute('x2',x);g.setAttribute('y1',TOP-12);g.setAttribute('y2',TOP+k*U+12);}
+  else{const y=by(h.k);g.setAttribute('x1',PAD-12);g.setAttribute('x2',PAD+c*U+12);g.setAttribute('y1',y);g.setAttribute('y2',y);}
   g.setAttribute('opacity','1');}
 function setCut(h){
   if(!h||st.step==='done'||st.wait)return;
@@ -312,7 +314,7 @@ function ok(){
   }else if(st.step==='t'){
     const [c,k]=cur();
     if(v===c*k){st.ok.t=v;st.step='done';seen[st.t]=1;if(k===9)fin[c]=1;
-      const key=[[a1,a2],[b1,b2]].sort((x,y)=>y[0]*y[1]-x[0]*x[1]).map(([u,n])=>`${u} × ${n}`).join(' + ');if(!ways[wkey()].includes(key))ways[wkey()].push(key);
+      const key=[[a1,a2],[b1,b2]].sort((x,y)=>y[0]*y[1]-x[0]*x[1]).map(([u,n])=>`${u} × ${n}`).join(' + ');if(!ways[wkey()].includes(key))ways[wkey()].push(key);if(ways[wkey()].length>=2)R.two[st.t]=1;window.KK&&KK.save();
       const known=[a1,a2,b1,b2].every(x=>x<=10);st.msg=known?T.known:'';st.mk='good';sfx('fan');render();cheer(k===9?34:20);return;}
     st.msg=T.trySum(st.ok.a,st.ok.b);st.mk='try';sfx('try');
   }
