@@ -4,27 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Times Tables</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4aa3df">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef7ff,#14202b);--card:light-dark(#ffffff,#1d2b38);--ink:light-dark(#273449,#eef3f8);--soft:light-dark(#62708a,#a9b7c6);--line:light-dark(#d6e6f5,#2c3e50)}
+/* VOICE warm and simple, for 7-8 year olds: who is playing, then pick a game
+   LAYOUT phone first: one column of big buttons */
+:root{color-scheme:light;--bg:#eef7ff;--card:#ffffff;--ink:#273449;--soft:#62708a;--line:#d6e6f5;--sun:#ffb703;--sky:#4aa3df}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px 32px}
 main{width:100%;max-width:520px}
-h1{font:600 clamp(32px,8vw,44px)/1.1 Fredoka,sans-serif;margin:0 0 6px}
-p{margin:0 0 22px;color:var(--soft)}
-a{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:14px}
-a:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
-.dot{width:54px;height:54px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;font:600 26px Fredoka,sans-serif;color:#fff}
-b{display:block;font:600 22px Fredoka,sans-serif}
-small{color:var(--soft);font-size:15px}
+h1{font:600 clamp(30px,8vw,42px)/1.1 Fredoka,sans-serif;margin:0 0 4px}
+h2{font:600 22px Fredoka,sans-serif;margin:18px 0 10px}
+p.sub{margin:0 0 16px;color:var(--soft)}
+.who{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;margin-bottom:6px}
+.who b{font:600 22px Fredoka,sans-serif;flex:1}
+.who .tot{font:600 20px Fredoka,sans-serif;color:#b47b00}
+.dot{width:18px;height:18px;border-radius:9px;flex:none}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Fredoka,sans-serif;cursor:pointer}
+.btn.main{background:#ff7a59;border-color:#ff7a59;color:#fff}
+.players{display:grid;gap:10px}
+.pl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px;padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 22px Fredoka,sans-serif;cursor:pointer}
+.pl span.n{flex:1}
+.pl small{font:600 18px Fredoka,sans-serif;color:#b47b00}
+.pl.add{justify-content:center;color:var(--sky);border-style:dashed}
+.del{width:44px;height:44px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--soft);font:600 20px Fredoka,sans-serif;cursor:pointer;flex:none}
+.prow{display:flex;gap:8px;align-items:center}
+.new{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.new input{width:100%;font:600 22px Fredoka,sans-serif;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cols button{width:44px;height:44px;border-radius:22px;border:3px solid transparent;cursor:pointer}
+.cols button[aria-pressed=true]{border-color:var(--ink)}
+.games a{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.games .ic{width:52px;height:52px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font:600 22px Fredoka,sans-serif;color:#fff}
+.games b{display:block;font:600 21px Fredoka,sans-serif}
+.games small{color:var(--soft);font-size:15px;display:block}
+.games .st{margin-left:auto;font:600 17px Fredoka,sans-serif;color:#b47b00;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun)}
+.hide{display:none}
+.rank{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px 14px;margin:6px 0 0;cursor:pointer;color:var(--ink);font:inherit}
+.rank .rt{flex:1;min-width:0}
+.rank b{display:block;font:600 24px Fredoka,sans-serif}
+.rank small{display:block;color:var(--soft);font-size:15px;line-height:1.3}
+.rank .rb{height:8px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.rank .rb i{display:block;height:100%;background:#2fa86b}
+.rank .more{color:var(--sky);font:600 15px Fredoka,sans-serif;white-space:nowrap}
+.ladder{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(20,32,43,.6);display:flex;align-items:flex-end;justify-content:center}
+.ladder.hide{display:none}
+.ladder .sheet{background:var(--card);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px}
+.ladder h3{font:600 22px Fredoka,sans-serif;margin:0 0 4px}
+.ladder p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.ladder ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ladder li{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:12px;font:600 18px Fredoka,sans-serif}
+.ladder li span{flex:1}
+.ladder li small{font:700 14px Nunito,sans-serif;color:var(--soft)}
+.ladder li.now{background:#ffe9b3}
+.ladder li.got{opacity:.55}
+.prank{display:inline-flex;vertical-align:middle;margin-right:4px}
+.crown{display:inline-block;vertical-align:-2px;margin-right:4px}
+.mrow{display:inline-flex;gap:3px;margin-right:6px}.mrow i{width:14px;height:14px;border-radius:7px;display:inline-block;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.talk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:end;margin:0 0 14px}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:20px 20px 20px 6px;padding:10px 14px;font:700 19px/1.4 Nunito,sans-serif}
+.bubble b{font:600 1.1em Fredoka,sans-serif;color:#ff7a59}
+@media(prefers-reduced-motion:no-preference){.bird .body{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.bird.talk .jaw{animation:tk .2s ease-in-out 8 alternate;transform-box:view-box;transform-origin:63px 34px}@keyframes tk{to{transform:rotate(22deg)}}}
+.note{color:var(--soft);font-size:13px;margin-top:20px}
 </style>
 </head>
 <body>
 <main>
   <h1>Times tables</h1>
-  <p>Learn what multiplication means, one group at a time.</p>
-  <a href="build-table/index.html"><span class="dot" style="background:#ff7a59">2×</span><span><b>Build the table</b><small>Add one more group and find the answer.</small></span></a>
-  <a href="split-dots/index.html"><span class="dot" style="background:#4aa3df">✂</span><span><b>Split the dots</b><small>Cut a big fact into facts you know.</small></span></a>
+  <div class="talk"><svg class="bird" id="bird" width="72" height="72" viewBox="0 0 80 80" aria-hidden="true">
+          <g class="body">
+            <path d="M18 52C6 62 4 74 10 78C12 70 18 64 26 60Z" fill="#e85d04"/>
+            <path d="M22 56C16 70 20 78 26 79C24 70 28 64 32 60Z" fill="#ff7a59"/>
+            <ellipse cx="42" cy="50" rx="22" ry="20" fill="#ffb703"/>
+            <ellipse cx="46" cy="56" rx="13" ry="11" fill="#ffe8a3"/>
+            <path d="M30 46C34 36 46 40 44 50C38 52 32 50 30 46Z" fill="#f28c00"/>
+            <circle cx="50" cy="28" r="16" fill="#ffb703"/>
+            <path d="M46 13C44 6 48 3 50 4C50 8 50 10 49 13ZM52 12C53 5 58 4 59 6C57 9 55 11 53 13ZM43 15C38 9 40 6 42 6C44 9 45 12 45 15Z" fill="#e85d04"/>
+            <circle cx="55" cy="26" r="5.5" fill="#273449"/>
+            <circle cx="57" cy="24" r="1.8" fill="#fff"/>
+            <path d="M63 28L77 33L63 34Z" fill="#f28c00"/><path class="jaw" d="M63 34L74 34.5L63 39Z" fill="#e07800"/>
+            <circle cx="48" cy="34" r="3.5" fill="#ff8fa3" opacity=".7"/>
+          </g>
+        </svg><p class="bubble" id="say" aria-live="polite"></p></div>
+
+  <section id="pick">
+    <div class="players" id="players"></div>
+    <div class="new hide" id="new">
+      <input id="name" maxlength="14" placeholder="Type a name" autocomplete="off" aria-label="What should I call you?">
+      <p style="margin:10px 0 0;color:var(--soft);font-size:16px">Pick your colour:</p>
+      <div class="cols" id="cols" role="group" aria-label="Pick a colour"></div>
+      <div class="prow"><button class="btn main" id="ok">OK</button><button class="btn" id="cancel">Cancel</button></div>
+    </div>
+  </section>
+
+  <section id="menu" class="hide">
+    <div class="who"><span class="dot" id="wdot"></span><b id="wname"></b><span class="tot" id="wtot"></span><button class="btn" id="change">Change</button></div>
+    <button class="rank" id="rank" aria-label="See all ranks"></button>
+    <div class="ladder hide" id="ladder" role="dialog" aria-label="All ranks"></div>
+    <h2>What shall we play?</h2>
+    <div class="games" id="games"></div>
+  </section>
+  <p class="note">Your name is only for this app on this phone. Your stars stay here, even with no internet.</p>
 </main>
+<script src="store.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ICON={whatis:['#2fa86b','?'],build:['#ff7a59','2×'],split:['#4aa3df','✂'],secrets:['#a66cff','9×9'],cards:['#1f7a50','♣']};
+const HELLO=['Hello! <b>What should I call you?</b>'];
+const BACK=[n=>`<b>${n}</b>! Welcome back. I was waiting for you!`,n=>`Hi <b>${n}</b>! I missed you. Let's play!`,n=>`<b>${n}</b>, you came back! I am so happy.`];
+const NEW=n=>`Nice to meet you, <b>${n}</b>! What shall we play?`;
+const any=a=>a[Math.floor(Math.random()*a.length)];
+function say(h){$('say').innerHTML=h;const b=$('bird');b.classList.remove('talk');void b.getBoundingClientRect();b.classList.add('talk');}
+const SUB={whatis:'Start here: equal groups and ×',build:'Build each table, one group at a time',split:'Cut a big fact into facts you know',secrets:'Find patterns in the times table',cards:'Which is bigger? Play with a friend'};
+let color=KK.COLORS[0];
+function pick(){
+  $('pick').classList.remove('hide');$('menu').classList.add('hide');
+  const P=KK.db.players;
+  $('players').innerHTML=P.map(p=>`<div class="prow"><button class="pl" data-id="${p.id}"><span class="dot" style="background:${p.color}"></span><span class="prank">${KK.badge(KK.rankOf(p.id),26)}</span><span class="n">${KK.medalOf(p.id)===3?'<span class="crown">'+CROWN+'</span>':''}${esc(p.name)}</span>${medalRow(p.id)}<small>★ ${KK.total(p.id)}</small></button><button class="del" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('')+`<button class="pl add" id="add">+ New player</button>`;
+  if(!P.length){say(HELLO[0]);openNew();}
+  else say('Hello! <b>Who is here today?</b> Tap your name.');
+}
+function openNew(){if(KK.db.players.length)say('Hello, new friend! <b>What should I call you?</b>');$('new').classList.remove('hide');const a=$('add');if(a)a.classList.add('hide');$('name').value='';cols();$('name').focus();}
+function cols(){$('cols').innerHTML=KK.COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===color}" aria-label="colour"></button>`).join('');}
+function rankCard(p){
+  const r=KK.rankOf(p.id),nx=KK.nextOf(p.id);
+  $('rank').innerHTML=`${KK.badge(r,46)}<span class="rt"><b>${r>20?'No rank yet':'Rank '+r}</b><small>${!nx?'Top rank! Well done!':nx.block?nx.block+' for Rank '+nx.rank+'.':nx.gap+' more ★ for Rank '+nx.rank+'.'}</small>${nx?`<span class="rb"><i style="width:${Math.round(nx.frac*100)}%"></i></span>`:''}</span><span class="more">All ranks</span>`;
+}
+function ladder(){
+  const p=KK.player();if(!p)return;const r=KK.rankOf(p.id);
+  $('ladder').innerHTML=`<div class="sheet"><h3>Ranks</h3><p>Start at Rank 20. Stars from every game count. Rank 1 is the top.</p><ol>${KK.RANKS.map(([q,need])=>`<li class="${q===r?'now':q>r?'got':''}">${KK.badge(q,30)}<span>Rank ${q}</span><small>★ ${need}${q<=5?' · 3★ in every game':q<=10?' · 3 games':''}</small></li>`).join('')}</ol><p style="margin-top:12px;text-align:center"><button class="btn main" id="lclose">OK</button></p></div>`;
+  $('ladder').classList.remove('hide');
+  const now=$('ladder').querySelector('.now');if(now)now.scrollIntoView({block:'center'});
+}
+function menu(how){
+  const p=KK.player();if(!p)return pick();
+  const n=esc(p.name);say(how==='new'?NEW(n):any(BACK)(n));
+  $('pick').classList.add('hide');$('menu').classList.remove('hide');$('new').classList.add('hide');
+  $('wdot').style.background=p.color;$('wname').innerHTML=(KK.medalOf(p.id)===3?'<span class="crown">'+CROWN+'</span> ':'')+esc(p.name);$('wtot').innerHTML='★ '+KK.total(p.id)+' '+medalRow(p.id);
+  rankCard(p);
+  KK.save();
+  $('games').innerHTML=KK.GAMES.map(g=>{const s=KK.starsOf(p.id,g.id),[bg,t]=ICON[g.id];return`<a href="${g.path}"><span class="ic" style="background:${bg}">${t}</span><span style="flex:1;min-width:0"><b>${g.name}</b><small>${SUB[g.id]}</small><span class="bar"><i style="width:${Math.round(100*s/g.max)}%"></i></span></span><span class="st">★ ${s}/${g.max}</span></a>`;}).join('')+medalCard(p);
+}
+const CROWN='<svg viewBox="0 0 64 40" width="30" height="19" aria-label="champion"><path d="M4 34L8 8L22 22L32 4L42 22L56 8L60 34Z" fill="#ffb703" stroke="#b47b00" stroke-width="2"/><rect x="4" y="31" width="56" height="7" rx="2" fill="#e0a100"/></svg>';
+function medalRow(id){const m=KK.medalOf(id);return m?`<span class="mrow" aria-label="${KK.MEDALS[m]} medal">${[1,2,3].filter(i=>i<=m).map(i=>`<i style="background:${MCOL[i]}"></i>`).join('')}</span>`:'';}
+const MCOL=['#d6e6f5','#cd7f32','#9aa5b1','#ffb703'];
+function medalIcon(m){return`<svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true"><path d="M18 2h10l6 20h-10zM42 2h-10l-6 20h10z" fill="${m?'#c8102e':'#c4d4e4'}"/><circle cx="30" cy="38" r="18" fill="${MCOL[m]}"/><circle cx="30" cy="38" r="12" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/></svg>`;}
+function medalCard(p){const m=KK.medalOf(p.id),b=KK.bestOf(p.id);return`<a href="medal/index.html">${medalIcon(m)}<span style="flex:1;min-width:0"><b>Medal challenge</b><small>${m===3?'Champion! ':m?KK.MEDALS[m]+' medal · ':'Bronze, silver, gold · '}${m<3?'Next: '+KK.MEDALS[m+1].toLowerCase():'All medals'}</small></span></a>`;}
+$('players').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');
+  if(d){const p=KK.db.players.find(x=>x.id===d.dataset.del);if(p&&confirm(`Remove ${p.name} and all their stars?`)){KK.remove(p.id);pick();}return;}
+  const b=e.target.closest('[data-id]');if(b){KK.choose(b.dataset.id);menu();return;}
+  if(e.target.closest('#add'))openNew();
+});
+$('cols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){color=b.dataset.c;cols();}});
+$('ok').addEventListener('click',()=>{const n=$('name').value.trim();if(!n){$('name').focus();return;}KK.add(n,color);menu('new');});
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('ok').click();});
+$('cancel').addEventListener('click',()=>{$('new').classList.add('hide');pick();if(KK.db.players.length)$('new').classList.add('hide');});
+$('change').addEventListener('click',pick);
+$('rank').addEventListener('click',ladder);
+$('ladder').addEventListener('click',e=>{if(e.target.id==='lclose'||e.target.id==='ladder')$('ladder').classList.add('hide');});
+KK.player()?menu('back'):pick();
+}
+</script>
 </body>
 </html>
