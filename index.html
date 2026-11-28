@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px 32px}
 main{width:100%;max-width:520px}
-h1{font:600 clamp(30px,8vw,42px)/1.1 Fredoka,sans-serif;margin:0 0 4px}
+h1{cursor:pointer;user-select:none;-webkit-user-select:none;font:600 clamp(30px,8vw,42px)/1.1 Fredoka,sans-serif;margin:0 0 4px}
 h2{font:600 22px Fredoka,sans-serif;margin:18px 0 10px}
 p.sub{margin:0 0 16px;color:var(--soft)}
 .who{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;margin-bottom:6px}
@@ -76,6 +76,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset
 .bubble b{font:600 1.1em Fredoka,sans-serif;color:#ff7a59}
 @media(prefers-reduced-motion:no-preference){.bird .body{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.bird.talk .jaw{animation:tk .2s ease-in-out 8 alternate;transform-box:view-box;transform-origin:63px 34px}@keyframes tk{to{transform:rotate(22deg)}}}
 .note{color:var(--soft);font-size:13px;margin-top:20px}
+.askbg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,43,.5)}.ask{width:min(340px,100%);background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:700 17px Nunito,system-ui,sans-serif;color:#273449}.ask p{margin:0 0 14px;line-height:1.35}.ask div{display:flex;gap:10px}.ask button{flex:1;min-height:48px;border-radius:14px;border:2px solid #d5dee8;background:#fff;font:600 18px Fredoka,system-ui,sans-serif;color:#273449;cursor:pointer}.ask .y{background:#2fa86b;border-color:#2fa86b;color:#fff}
+.rn{font-style:normal;font-size:.8em;color:var(--soft,#62708a)}
 </style>
 </head>
 <body>
@@ -140,11 +142,11 @@ function openNew(){if(KK.db.players.length)say('Hello, new friend! <b>What shoul
 function cols(){$('cols').innerHTML=KK.COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===color}" aria-label="colour"></button>`).join('');}
 function rankCard(p){
   const r=KK.rankOf(p.id),nx=KK.nextOf(p.id);
-  $('rank').innerHTML=`${KK.badge(r,46)}<span class="rt"><b>${r>20?'No rank yet':'Rank '+r}</b><small>${!nx?'Top rank! Well done!':nx.block?nx.block+' for Rank '+nx.rank+'.':nx.gap+' more ★ for Rank '+nx.rank+'.'}</small>${nx?`<span class="rb"><i style="width:${Math.round(nx.frac*100)}%"></i></span>`:''}</span><span class="more">All ranks</span>`;
+  $('rank').innerHTML=`${KK.badge(r,46)}<span class="rt"><b>${r>20?'No rank yet':'Rank '+r+' · '+KK.rankName(r)}</b><small>${!nx?'Top rank! Well done!':nx.block?nx.block+' for Rank '+nx.rank+'.':nx.gap+' more ★ for Rank '+nx.rank+'.'}</small>${nx?`<span class="rb"><i style="width:${Math.round(nx.frac*100)}%"></i></span>`:''}</span><span class="more">All ranks</span>`;
 }
 function ladder(){
   const p=KK.player();if(!p)return;const r=KK.rankOf(p.id);
-  $('ladder').innerHTML=`<div class="sheet"><h3>Ranks</h3><p>Start at Rank 15. Stars from every game count. Rank 1 is the top.</p><ol>${KK.RANKS.map(([q,need])=>`<li class="${q===r?'now':q>r?'got':''}">${KK.badge(q,30)}<span>Rank ${q}</span><small>★ ${need}${q<=5?' · 3★ in every game':q<=10?' · 3 games':q<=14?' · 2 games':''}</small></li>`).join('')}</ol><p style="margin-top:12px;text-align:center"><button class="btn main" id="lclose">OK</button></p></div>`;
+  $('ladder').innerHTML=`<div class="sheet"><h3>Ranks</h3><p>Start at Rank 15. Stars from every game count. Rookie → Club player → Star player → Kumul. Rank 1 is the Kumul captain!</p><ol>${KK.RANKS.map(([q,need])=>`<li class="${q===r?'now':q>r?'got':''}">${KK.badge(q,30)}<span>Rank ${q} <em class="rn">${KK.rankName(q)}</em></span><small>★ ${need}${q<=5?' · 3★ in every game':q<=10?' · 3 games':q<=14?' · 2 games':''}</small></li>`).join('')}</ol><p style="margin-top:12px;text-align:center"><button class="btn main" id="lclose">OK</button></p></div>`;
   $('ladder').classList.remove('hide');
   const now=$('ladder').querySelector('.now');if(now)now.scrollIntoView({block:'center'});
 }
@@ -173,7 +175,7 @@ function medalIcon(m){return`<svg viewBox="0 0 60 60" width="52" height="52" ari
 function medalCard(p){const m=KK.medalOf(p.id),b=KK.bestOf(p.id);if(!KK.isOpen(p.id,'medal'))return`<div class="locked" aria-disabled="true"><span class="ic" style="background:#c4d0dc">${LOCK}</span><span style="flex:1;min-width:0"><b>Medal challenge</b><small>${KK.NEED.medal}</small></span></div>`;const isNew=!(p.seen||{}).medal;return`<a href="medal/index.html" data-g="medal">${medalIcon(m)}<span style="flex:1;min-width:0"><b>Medal challenge${isNew?' <em class="new">New!</em>':''}</b><small>${m===3?'Champion! ':m?KK.MEDALS[m]+' medal · ':'Bronze, silver, gold · '}${m<3?'Next: '+KK.MEDALS[m+1].toLowerCase():'All medals'}</small></span></a>`;}
 $('players').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
-  if(d){const p=KK.db.players.find(x=>x.id===d.dataset.del);if(p&&confirm(`Remove ${p.name} and all their stars?`)){KK.remove(p.id);pick();}return;}
+  if(d){const p=KK.db.players.find(x=>x.id===d.dataset.del);if(p)ask(`Remove ${p.name.replace(/[<>&]/g,'')} and all their stars?`,'Remove').then(y=>{if(y){KK.remove(p.id);pick();}});return;}
   const b=e.target.closest('[data-id]');if(b){KK.choose(b.dataset.id);menu();return;}
   if(e.target.closest('#add'))openNew();
 });
@@ -184,8 +186,9 @@ $('cancel').addEventListener('click',()=>{$('new').classList.add('hide');pick();
 $('change').addEventListener('click',pick);
 $('games').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');const p=KK.player();if(a&&p){(p.seen||(p.seen={}))[a.dataset.g]=1;KK.save();}});
 /* for teachers: tap the title 5 times to open (or close) all games on this phone */
+function ask(msg,yes){return new Promise(res=>{const o=document.createElement('div');o.className='askbg';o.innerHTML=`<div class="ask" role="dialog" aria-modal="true"><p>${msg}</p><div><button type="button" data-a="0">Cancel</button><button type="button" data-a="1" class="y">${yes||'Yes'}</button></div></div>`;document.body.appendChild(o);o.querySelector('.y').focus();o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();res(!!b&&b.dataset.a==='1');});});}
 {let taps=[];document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
-  if(taps.length>=5){taps=[];const on=!KK.db.openAll;if(confirm(on?'Open all games on this phone? (for teachers)':'Close the games again, in textbook order?')){KK.openAll(on);KK.player()&&menu('back');}}});}
+  if(taps.length>=5){taps=[];const on=!KK.db.openAll;ask(on?'Open all games on this phone? (for teachers)':'Close the games again, in textbook order?',on?'Open all':'Close').then(y=>{if(y){KK.openAll(on);KK.player()&&menu('back');}});}});}
 $('rank').addEventListener('click',ladder);
 $('ladder').addEventListener('click',e=>{if(e.target.id==='lclose'||e.target.id==='ladder')$('ladder').classList.add('hide');});
 KK.player()?menu('back'):pick();

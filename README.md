@@ -27,6 +27,22 @@ At first only What is × is open. Build the Table opens when What is × is finis
 
 Stars from every game add up to a rank, from Rank 15 (first) to Rank 1 (top), like abacus grades. A child can start with any game. One session reaches the first rank (15) at most; later ranks come slowly. From Rank 14 the stars must come from at least 2 games, from Rank 10 from at least 3, and from Rank 5 every game needs at least 3 stars. When a child moves up, a "rank up" screen shows. The medal challenge is separate: it gives bronze, silver and gold medals.
 
+## First visit to a game
+
+The first time a player opens a game, its animal (Kapul the cuscus, Kumul the bird of paradise, Puk Puk the crocodile, Sikau the tree kangaroo, Muruk the cassowary, Kokomo the hornbill) explains the goal in three steps, then runs with a rugby ball and scores a try. The silver and gold medal challenges have their own short explanation the first time.
+
+## Rugby
+
+Ranks have rugby names: Rookie (15–13), Club player (12–9), Star player (8–5), Kumul (4–2) and Kumul captain (1). In the Card game and the medal challenge (not gold), each right answer scores a "TRY! +4"; the points show in the top bar for that game only.
+
+## Answer keys
+
+Where speed matters (medal challenge, the mix-up round of Build the Table) an answer is checked as soon as enough digits are typed, with no OK button. Where children think and count (What is ×, building a table, Split the Dots, Table secrets) they press OK.
+
+## Debug mode (for teachers testing)
+
+Open any page with `?debug=1` at the end of the address (for example `https://suurilabo.github.io/pngkuku/?debug=1`). A small red DEBUG button then shows at the bottom left of every page. It can open all games, show the intros again, fill the stars of a game, set a medal, clear the current player, and in the medal challenge jump to the last 2 questions. "Debug off" (or `?debug=0`) hides it again. Debug mode is saved on that phone only.
+
 ## Works offline
 
 `sw.js` saves every page the first time the site is opened over the internet. After that the app opens without internet. On Android you can also use "Add to Home screen" to get an app icon.
