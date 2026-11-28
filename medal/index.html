@@ -385,6 +385,8 @@ function go(){
 }
 function countDown(){const e=$('cd');if(e){e.textContent=st.cd||T.goNow;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}}
 function start(t){
+  /* first silver or gold try: Kokomo explains the new rules first */
+  if(t>1&&window.KK&&KK.intro('medal'+t,false,()=>start(t)))return;
   const due=[];if(R.pend[t])due.push({k:R.pend[t],at:4});delete R.pend[t];
   st={ph:'play',say:'',t,n:0,lastL:0,lives:TIERS[t].lives,input:'',recent:[],due,startBest:R.bests[t]};R.runs++;save();sfx('pop');ask();
 }
@@ -403,7 +405,7 @@ function correct(){
   /* a word only sometimes: halfway, 10 more, last one, or a very fast answer (not every time) */
   const dt=(performance.now()-st.t0)/1000,L=TIERS[st.t].limit(st.n-1)||6,c=T.cheer(st.t,st.n);
   let w=c;if(!w&&dt<Math.min(1.6,L*.35)&&st.n-(st.fastAt||-9)>=5){w=T.fast[Math.floor(Math.random()*T.fast.length)];st.fastAt=st.n;}
-  st.say=w||'';st.sayAt=performance.now();sfx(w?'fanS':'good');ask();
+  st.say=w||'';st.sayAt=performance.now();sfx(w?'fanS':'good');if(window.KK&&st.t<3)KK.tryPop();ask();
 }
 
 /* ---------- drawing ---------- */
@@ -552,6 +554,8 @@ document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);el
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('btt-sound',soundOn?'on':'off')}catch(e){}sndIcon();if(soundOn)sfx('pop');});
 sndIcon();
 render();
+/* debug: jump close to the end of a run to test the medal scenes */
+if(window.KK&&KK.dbgAdd)KK.dbgAdd('Jump to last 2 questions',()=>{if(st.ph==='play'||st.ph==='rest'){st.n=TIERS[st.t].goal-2;st.lastL=TIERS[st.t].limit(st.n);render();}});
 }
 </script>
 </body>
