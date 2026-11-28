@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split the Dots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE gentle and warm, for 7-8 year olds in Papua New Guinea: a friendly bird talks to the child
+   IDEA the textbook's "make the multiplication table" lesson, told as a little picture book
+   PICTURE the scene drawn large and softly alive: gondolas sway, players bounce
+   COLOUR soft sky ground, white cards with pastel edges, coral, leaf green and sunny yellow
+   TYPE Fredoka for numbers and titles, Nunito for words
+   LAYOUT phone: bird and bubble, scene, table, keypad; wide: scene left, table and keypad right */
+:root{color-scheme:light dark;--bg:light-dark(#eef7ff,#14202b);--bg2:light-dark(#ffffff,#18242f);--card:light-dark(#ffffff,#1d2b38);--ink:light-dark(#273449,#eef3f8);--soft:light-dark(#62708a,#a9b7c6);--line:light-dark(#d6e6f5,#2c3e50);--coral:light-dark(#ff7a59,#ff8f73);--leaf:light-dark(#2fa86b,#5fd39a);--sun:light-dark(#ffb703,#ffc93c);--sky:light-dark(#4aa3df,#7cc0ee);--key:light-dark(#f4f9ff,#223344)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--bg),var(--bg2) 420px);background-color:var(--bg2);color:var(--ink);font:500 18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:14px max(16px,4vw) 32px}
+h1{font:600 clamp(28px,6vw,38px)/1.05 Fredoka,system-ui,sans-serif;margin:4px 0 10px;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px}
+.chip{flex:none;font:600 18px Fredoka,sans-serif;min-height:44px;min-width:56px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.chip.fin::after{content:" ★";color:var(--sun)}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.talk{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:end;margin-bottom:12px}
+.bird{width:76px;height:76px;display:block}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px 20px 20px 6px;padding:10px 14px;min-height:64px}
+.bubble .q{margin:0;font-weight:700;padding-right:34px}
+.snd{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:18px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.snd svg{width:22px;height:22px}
+
+.bubble .q b{font:600 1.15em Fredoka,sans-serif;color:var(--coral)}
+.bubble .m{margin:4px 0 0;color:var(--soft)}
+.bubble .m.good{color:var(--leaf);font-weight:800}
+.bubble .m.try{color:var(--ink)}
+.fig{border-radius:22px;overflow:hidden;border:2px solid var(--line);background:var(--card)}
+.fig svg{display:block;width:100%;height:auto;max-height:52vh}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:52px;padding:0 22px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 19px Fredoka,sans-serif;cursor:pointer}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--coral) 60%,#000)}
+.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--coral) 60%,#000)}
+.btn[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.tbl{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 14px;margin-bottom:12px}
+.tbl h2{font:600 18px Fredoka,sans-serif;margin:2px 0 6px;color:var(--soft)}
+.r{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;font:600 24px Fredoka,sans-serif;min-height:44px}
+.r.later{color:var(--line)}
+.r .ex{white-space:nowrap}
+.box{width:64px;height:44px;border-radius:14px;border:2px dashed var(--line);background:var(--key);color:var(--ink);font:600 24px Fredoka,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.box.on{border:2.5px solid var(--sky);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 22%,transparent)}
+.box.good{border-color:transparent;background:transparent;color:var(--leaf);justify-content:flex-start}
+.plus{font:600 16px Fredoka,sans-serif;color:#b47b00;background:color-mix(in srgb,var(--sun) 28%,transparent);border-radius:12px;padding:0 8px;justify-self:start;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.key{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 26px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.key.go{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--leaf) 60%,#000)}
+.quiz{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.quiz .q{font:600 clamp(34px,8vw,46px)/1.1 Fredoka,sans-serif;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quiz .q .box{width:88px;height:60px;font-size:34px}
+.stars{display:flex;gap:4px;margin-top:10px;font-size:22px;line-height:1;color:var(--line)}
+.stars .on{color:var(--sun)}
+.sum{border-radius:22px;padding:16px;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);margin-bottom:12px;text-align:center}
+.sum p{margin:0 0 6px}
+.big{font:600 clamp(26px,6vw,34px)/1.15 Fredoka,sans-serif}
+.medal{font-size:46px;line-height:1;color:var(--sun)}
+.note{color:var(--soft);font-size:13px;margin-top:22px}
+.hide{display:none}
+.eqm{display:none}
+.strip{display:none}
+@media(max-width:819px){
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg)}
+.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+h1,.note{display:none}
+.chips{flex:none;gap:6px;padding:0 0 6px;margin:0}
+.chips{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));overflow:visible;gap:4px}
+.chip{min-height:40px;min-width:0;font-size:18px;padding:0;position:relative}
+.chip .s{display:none}
+.chip.fin::after{content:"★";position:absolute;top:-6px;right:-3px;font-size:12px}
+.grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.grid>div,.side{display:contents}
+.talk{order:1;grid-template-columns:48px minmax(0,1fr);gap:6px;margin:0;flex:none}
+.bird{width:48px;height:48px}
+.bubble{padding:6px 10px;min-height:0;font-size:15px;line-height:1.35;border-radius:16px 16px 16px 4px}
+.bubble .m{margin-top:2px}
+.fig{order:2;flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;border-radius:16px}
+.fig svg{width:100%;height:100%;max-height:none}
+#panel{order:3;flex:none}
+.acts{order:4;flex:none;margin:0}
+.acts .btn{flex:1;min-height:54px;font-size:20px}
+.keys{order:5;flex:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.key{min-height:50px;font-size:24px;border-radius:14px}
+.key[data-k="⌫"]{order:6}.key[data-k="6"]{order:7}.key[data-k="7"]{order:8}.key[data-k="8"]{order:9}.key[data-k="9"]{order:10}.key[data-k="0"]{order:11}.key.go{order:12}
+.keys.idle{display:none}
+.acts.wait{display:none}
+.tbl{display:none}
+.eqm{display:flex;align-items:center;justify-content:center;gap:10px;font:600 34px/1 Fredoka,sans-serif;margin:0 0 6px}
+.eqm .box{width:84px;height:52px;font-size:32px}
+.quiz{padding:8px 12px;margin-bottom:6px;border-radius:16px}
+.quiz .q{font-size:34px;justify-content:center}
+.quiz .q .box{height:52px}
+.strip{display:none;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.strip span{display:flex;flex-direction:column;align-items:center;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font:600 15px/1.1 Fredoka,sans-serif;padding:3px 0;min-height:38px;color:var(--leaf)}
+.strip small{font:600 11px Fredoka,sans-serif;color:var(--soft)}
+.strip span.cur{border-color:var(--sky);border-width:2.5px}
+.sum{padding:10px;margin-bottom:6px}
+.sum .medal{font-size:26px}
+.sum .big{font-size:22px}
+.sum p{font-size:15px;margin:0 0 4px}
+}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fx i{position:absolute;width:12px;height:12px;border-radius:3px}
+@media(prefers-reduced-motion:no-preference){
+.new{animation:pop .45s cubic-bezier(.3,1.5,.6,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:translateY(-14px) scale(.85)}to{opacity:1;transform:none}}
+.sway{animation:sway 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.jump{animation:jump 1.4s ease-in-out infinite;transform-box:fill-box}
+@keyframes jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.bird .body{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}
+.bird.happy .body{animation:hop .6s ease-out 2}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-12px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
+.fx i{animation:fly 1.2s ease-out forwards}
+.bird.talking .jaw{animation:talk .2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:63px 34px}
+@keyframes talk{from{transform:rotate(0)}to{transform:rotate(22deg)}}
+.spin{animation:spin 1.1s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tread{animation:tread .5s linear infinite}
+@keyframes tread{to{stroke-dashoffset:-14}}
+.lane{animation:lane 1s linear infinite}
+@keyframes lane{to{stroke-dashoffset:40}}
+.zoom{animation:zoom .9s ease-in-out infinite}
+@keyframes zoom{0%,100%{opacity:.15;transform:translateX(4px)}50%{opacity:.8;transform:translateX(-4px)}}
+.wave{animation:wave 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.75}100%{opacity:0;transform:translateY(-10px)}}
+.steam{animation:steam 2.6s ease-in-out infinite}
+@keyframes flick{from{transform:scaleY(.85)}to{transform:scaleY(1.1)}}
+.flame{animation:flick .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes fly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+}
+
+.chip.wide{min-width:64px}
+.prow{display:flex;align-items:center;gap:8px;font:600 26px Fredoka,sans-serif;min-height:46px;flex-wrap:wrap}
+.prow .tag{width:14px;height:14px;border-radius:7px;flex:none}
+.prow.dim{opacity:.35}
+.parts{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 14px;margin-bottom:12px}
+.ways{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ways span{font:600 15px Fredoka,sans-serif;background:var(--key);border-radius:12px;padding:3px 10px}
+@media(max-width:819px){.parts{padding:6px 12px;margin-bottom:6px;border-radius:16px}.prow{font-size:24px;min-height:40px}.prow .box{height:42px;width:70px;font-size:26px}.chips{grid-template-columns:repeat(6,minmax(0,1fr))}.chip{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Split the dots!</h1>
+  <div class="chips" id="chips" role="group" aria-label="Choose a problem"></div>
+  <div class="grid">
+    <div>
+      <div class="talk">
+        <svg class="bird" id="bird" viewBox="0 0 80 80" aria-hidden="true">
+          <g class="body">
+            <path d="M18 52C6 62 4 74 10 78C12 70 18 64 26 60Z" fill="#e85d04"/>
+            <path d="M22 56C16 70 20 78 26 79C24 70 28 64 32 60Z" fill="#ff7a59"/>
+            <ellipse cx="42" cy="50" rx="22" ry="20" fill="#ffb703"/>
+            <ellipse cx="46" cy="56" rx="13" ry="11" fill="#ffe8a3"/>
+            <path d="M30 46C34 36 46 40 44 50C38 52 32 50 30 46Z" fill="#f28c00"/>
+            <circle cx="50" cy="28" r="16" fill="#ffb703"/>
+            <path d="M46 13C44 6 48 3 50 4C50 8 50 10 49 13ZM52 12C53 5 58 4 59 6C57 9 55 11 53 13ZM43 15C38 9 40 6 42 6C44 9 45 12 45 15Z" fill="#e85d04"/>
+            <circle cx="55" cy="26" r="5.5" fill="#273449"/>
+            <circle cx="57" cy="24" r="1.8" fill="#fff"/>
+            <path d="M63 28L77 33L63 34Z" fill="#f28c00"/><path class="jaw" d="M63 34L74 34.5L63 39Z" fill="#e07800"/>
+            <circle cx="48" cy="34" r="3.5" fill="#ff8fa3" opacity=".7"/>
+          </g>
+        </svg>
+        <div class="bubble" aria-live="polite"><button class="snd" id="snd" aria-label="Sound on" aria-pressed="true"></button><p class="q" id="task"></p><p class="m" id="msg"></p></div>
+      </div>
+      <div class="fig"><svg id="scene" role="img"></svg></div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div class="side">
+      <div id="panel"></div>
+      <div class="keys" id="keys"></div>
+    </div>
+  </div>
+  <p class="note">Prototype. Follows the PNG Grade 2 textbook (Multiplication more than 9 × 9) and Grade 3 (Rules of Multiplication): split a fact into facts you know.</p>
+</div>
+<div class="fx" id="fx"></div>
+<script>
+{
+const PROBLEMS=[[7,6],[8,7],[6,8],[9,4],[4,12],[3,13]];
+const PRAISE=['Great job!','Well done!','Wonderful!','You got it!','Super!','Nice thinking!'];
+const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+const T={
+  first:(c,k)=>`There are <b>${c}</b> dots on each tray. Here are <b>${k}</b> trays. How many dots altogether?`,
+  cut:'Tap between the dots to cut them into two parts you know.',
+  short:(c,k)=>`<b>${c} × ${k}</b>. Cut it into two parts you know!`,
+  parts:'Now find the red part and the gold part.',
+  goodA:()=>`${praise()} Now the gold part.`,
+  goodB:()=>`${praise()} Now put them together.`,
+  tryPart:(u)=>`Good try! Let's count by ${u}s together.`,
+  trySum:(a,b)=>`Almost! Add ${a} and ${b}.`,
+  known:'You used facts you know. Clever!',
+  done:(c,k,p)=>`Hooray! ${c} × ${k} = ${p}`,
+  another:'Another way', next:'Next', ways:'Your ways'
+};
+const $=id=>document.getElementById(id);
+const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fx=v=>Math.round(v*10)/10;
+let st={},lastSay='',talkT=0,seen={};
+const ways=PROBLEMS.map(()=>[]);
+const cur=()=>PROBLEMS[st.p];
+function load(i){st={p:i,cut:null,step:'cut',input:'',ok:{},hint:null,msg:'',mk:'',wait:false};render();}
+function parts(){
+  const [c,k]=cur(),q=st.cut.k;
+  return st.cut.d==='v'?[[c,q],[c,k-q]]:[[q,k],[c-q,k]];
+}
+/* geometry: k trays side by side, each a column of c dots */
+const U=34,G=14,PAD=20,TOP=18;
+function geo(){const [c,k]=cur();return{W:2*PAD+k*U+(k-1)*G,H:TOP+c*U+40,c,k};}
+const colX=j=>PAD+j*(U+G);
+function scene(){
+  const {W,H,c,k}=geo(),svg=$('scene'),pr=st.cut?parts():null;
+  let o=`<rect width="${W}" height="${H}" fill="#e9f5ff"/>`;
+  for(let j=0;j<k;j++){
+    o+=`<rect x="${colX(j)-4}" y="${TOP-6}" width="${U+8}" height="${c*U+12}" rx="14" fill="#ffffff" stroke="#cfe3f3" stroke-width="2"/>`;
+  }
+  for(let j=0;j<k;j++)for(let i=0;i<c;i++){
+    let f='#4aa3df',dim=false;
+    if(st.cut){const inA=st.cut.d==='v'?j<st.cut.k:i<st.cut.k;f=inA?'#ff7a59':'#ffb703';if(st.hint&&st.hint!==(inA?'a':'b'))dim=true;}
+    const x=colX(j)+U/2,y=TOP+i*U+U/2;
+    o+=`<g opacity="${dim?.3:1}"><circle cx="${x}" cy="${y}" r="${U*.36}" fill="${f}"/><circle cx="${fx(x-U*.12)}" cy="${fx(y-U*.12)}" r="${U*.1}" fill="#fff" opacity=".55"/></g>`;
+  }
+  if(st.hint&&st.cut){
+    const P=st.hint==='a'?pr[0]:pr[1],[u,n]=P;
+    for(let t=0;t<n;t++){const j=st.cut.d==='v'?(st.hint==='a'?t:st.cut.k+t):t;const x=colX(j)+U/2;
+      o+=`<rect x="${x-20}" y="${TOP+c*U+10}" width="40" height="22" rx="11" fill="#fff" stroke="#ffb703" stroke-width="2"/><text x="${x}" y="${TOP+c*U+26}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#273449">${u*(t+1)}</text>`;}
+  }
+  if(st.cut){
+    const q=st.cut.k;
+    o+=st.cut.d==='v'?`<line class="cutline" x1="${colX(q)-G/2}" x2="${colX(q)-G/2}" y1="2" y2="${TOP+c*U+10}" stroke="#273449" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>`
+      :`<line class="cutline" x1="4" x2="${W-4}" y1="${TOP+q*U}" y2="${TOP+q*U}" stroke="#273449" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>`;
+  }
+  if(st.step==='cut'&&!st.cut)o+=`<g opacity=".55">${[...Array(k-1)].map((_,j)=>`<path d="M${colX(j+1)-G/2-5} 2l5 7l5-7" fill="#62708a"/>`).join('')}${[...Array(c-1)].map((_,i)=>`<path d="M2 ${TOP+(i+1)*U-5}l7 5l-7 5" fill="#62708a"/>`).join('')}</g>`;
+  o+=`<line id="ghost" stroke="#62708a" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label',`${k} trays with ${c} dots on each`);
+  svg.innerHTML=o;
+  svg.parentElement.style.background='#e9f5ff';
+}
+function gapAt(ev){
+  const {c,k}=geo(),svg=$('scene'),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const gx=(q.x-PAD+G/2)/(U+G),gy=(q.y-TOP)/U;
+  const kx=Math.round(gx),ky=Math.round(gy),dx=Math.abs(gx-kx),dy=Math.abs(gy-ky);
+  const okX=kx>0&&kx<k&&gy>-0.5&&gy<c+0.5,okY=ky>0&&ky<c&&gx>-0.3&&gx<k+0.3;
+  if(okX&&(!okY||dx*1.4<=dy)&&dx<0.42)return{d:'v',k:kx};
+  if(okY&&dy<0.4)return{d:'h',k:ky};
+  return null;
+}
+function ghost(ev){const g=$('ghost');if(!g)return;const h=gapAt(ev),{W,c}=geo();
+  if(!h||st.step==='done'){g.setAttribute('opacity','0');return;}
+  if(h.d==='v'){const x=colX(h.k)-G/2;g.setAttribute('x1',x);g.setAttribute('x2',x);g.setAttribute('y1',2);g.setAttribute('y2',TOP+c*U+10);}
+  else{const y=TOP+h.k*U;g.setAttribute('x1',4);g.setAttribute('x2',W-4);g.setAttribute('y1',y);g.setAttribute('y2',y);}
+  g.setAttribute('opacity','1');}
+function setCut(h){
+  if(!h||st.step==='done'||st.wait)return;
+  if(st.cut&&st.cut.d===h.d&&st.cut.k===h.k){st.cut=null;st.step='cut';}
+  else{st.cut=h;st.step='a';}
+  st.ok={};st.input='';st.hint=null;st.msg=st.cut?T.parts:'';st.mk='';sfx('pop');render();
+}
+const box=(f,val)=>`<span class="box ${st.step===f?'on':''} ${st.ok[f]!=null?'good':''}">${st.ok[f]!=null?st.ok[f]:st.step===f?(st.input||'&nbsp;'):'&nbsp;'}</span>`;
+function panel(){
+  const el=$('panel');
+  if(!st.cut){el.innerHTML='';return;}
+  const [[a1,a2],[b1,b2]]=parts();
+  let h=`<div class="parts"><div class="prow"><span class="tag" style="background:#ff7a59"></span>${a1} × ${a2} = ${box('a')}</div><div class="prow ${st.ok.a==null&&st.step!=='a'?'':''}"><span class="tag" style="background:#ffb703"></span>${b1} × ${b2} = ${box('b')}</div>`;
+  if(st.ok.a!=null&&st.ok.b!=null)h+=`<div class="prow"><span class="tag" style="background:#273449"></span>${st.ok.a} + ${st.ok.b} = ${box('t')}</div>`;
+  h+='</div>';
+  if(st.step==='done'){const [c,k]=cur(),w=ways[st.p];h=`<div class="sum"><div class="medal">★★★</div><p class="big">${T.done(c,k,c*k)}</p><p>${c} × ${k} = ${a1} × ${a2} + ${b1} × ${b2}</p><div class="ways">${w.map(x=>`<span>${x}</span>`).join('')}</div></div>`;}
+  el.innerHTML=h;
+}
+function chips(){$('chips').innerHTML=PROBLEMS.map(([c,k],i)=>`<button class="chip wide${ways[i].length?' fin':''}" aria-pressed="${i===st.p}" data-i="${i}">${c}×${k}</button>`).join('');}
+function render(){
+  const [c,k]=cur();chips();
+  $('task').innerHTML=!seen[st.p]?T.first(c,k):T.short(c,k);
+  $('msg').textContent=st.msg||(!st.cut?T.cut:'');$('msg').className='m '+st.mk;
+  scene();panel();
+  const acts=$('acts');acts.innerHTML='';
+  if(st.step==='done')acts.innerHTML=`<button class="btn main" id="again">${T.another}</button><button class="btn" id="next">${T.next}</button>`;
+  $('keys').classList.toggle('hide',st.step==='cut'||st.step==='done');
+  acts.classList.toggle('wait',st.step!=='done');
+  const say=$('task').textContent+'|'+$('msg').textContent;
+  if(say!==lastSay&&!calm){lastSay=say;const b=$('bird');b.classList.add('talking');clearTimeout(talkT);talkT=setTimeout(()=>b.classList.remove('talking'),Math.min(3000,500+$('msg').textContent.length*45));}
+}
+function ok(){
+  if(st.input===''||!st.cut)return;
+  const v=+st.input,[[a1,a2],[b1,b2]]=parts();st.input='';
+  if(st.step==='a'||st.step==='b'){
+    const [u,n]=st.step==='a'?[a1,a2]:[b1,b2];
+    if(v===u*n){st.ok[st.step]=v;st.hint=null;st.msg=st.step==='a'?T.goodA():T.goodB();st.mk='good';sfx('good');cheer(6);st.step=st.step==='a'?'b':'t';}
+    else{st.hint=st.step;st.msg=T.tryPart(u);st.mk='try';sfx('try');}
+  }else if(st.step==='t'){
+    const [c,k]=cur();
+    if(v===c*k){st.ok.t=v;st.step='done';seen[st.p]=1;
+      const key=[[a1,a2],[b1,b2]].sort((x,y)=>y[0]*y[1]-x[0]*x[1]).map(([u,n])=>`${u} × ${n}`).join(' + ');if(!ways[st.p].includes(key))ways[st.p].push(key);
+      const known=[a1,a2,b1,b2].every(x=>x<=10);st.msg=known?T.known:'';st.mk='good';sfx('fan');render();cheer(26);return;}
+    st.msg=T.trySum(st.ok.a,st.ok.b);st.mk='try';sfx('try');
+  }
+  render();
+}
+function press(k){
+  if(st.step==='cut'||st.step==='done')return;
+  if(k==='OK')return ok();
+  sfx('tap');
+  if(k==='⌫')st.input=st.input.slice(0,-1);else if(st.input.length<3)st.input=(st.input==='0'?'':st.input)+k;
+  render();
+}
+let ac=null,soundOn=true;
+try{soundOn=localStorage.getItem('btt-sound')!=='off'}catch(e){}
+function audio(){if(!soundOn)return null;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){return null;}return ac;}
+function tone(f,t0,d,type,v,f2){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);}
+const SFX={
+  tap:()=>tone(880,0,.05,'triangle',.05),
+  good:()=>{tone(784,0,.14,'triangle',.16);tone(1047,.1,.14,'triangle',.16);tone(1319,.2,.28,'triangle',.18);},
+  try:()=>{tone(392,0,.16,'sine',.12);tone(330,.14,.24,'sine',.12);},
+  pop:()=>tone(420,0,.12,'sine',.16,900),
+  fan:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.22,'triangle',.16));}
+};
+function sfx(n){if(soundOn&&SFX[n])SFX[n]();}
+function sndIcon(){const b=$('snd');b.setAttribute('aria-pressed',soundOn);b.setAttribute('aria-label',soundOn?'Sound on':'Sound off');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--soft)"/>${soundOn?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>'}</svg>`;}
+function speak(){
+  if(!soundOn||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();const txt=($('task').textContent+' '+$('msg').textContent).replace(/×/g,' times ').trim();const u=new SpeechSynthesisUtterance(txt);u.lang='en-AU';u.rate=.9;u.pitch=1.15;
+    const v=speechSynthesis.getVoices().find(x=>/^en/.test(x.lang));if(v)u.voice=v;
+    const b=$('bird');b.classList.add('talking');u.onend=()=>b.classList.remove('talking');speechSynthesis.speak(u);}catch(e){}
+}
+function cheer(n){
+  if(calm)return;
+  const fx=$('fx'),bird=$('bird').getBoundingClientRect(),cols=['#ff7a59','#ffb703','#2fa86b','#4aa3df','#ff8fa3'];
+  for(let i=0;i<n;i++){
+    const e=document.createElement('i'),a=Math.random()*Math.PI*2,d=60+Math.random()*(n>12?220:110);
+    e.style.left=(bird.left+bird.width*.6)+'px';e.style.top=(bird.top+bird.height*.4)+'px';
+    e.style.background=cols[i%5];if(i%3===0)e.style.borderRadius='50%';
+    e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-40)+'px');e.style.setProperty('--r',(Math.random()*540-270)+'deg');
+    fx.appendChild(e);setTimeout(()=>e.remove(),1300);
+  }
+  const b=$('bird');b.classList.remove('happy');void b.getBoundingClientRect();b.classList.add('happy');
+}
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button class="key${k==='OK'?' go':''}" data-k="${k}" aria-label="${k==='⌫'?'delete':k}">${k}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)load(+b.dataset.i);});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k);});
+$('scene').addEventListener('pointerup',e=>setCut(gapAt(e)));
+$('scene').addEventListener('pointermove',ghost);
+$('scene').addEventListener('pointerleave',()=>{const g=$('ghost');if(g)g.setAttribute('opacity','0');});
+$('acts').addEventListener('click',e=>{if(e.target.id==='again'){st.cut=null;st.step='cut';st.ok={};st.msg='';st.mk='';render();}if(e.target.id==='next')load((st.p+1)%PROBLEMS.length);});
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('OK');});
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('btt-sound',soundOn?'on':'off')}catch(e){}sndIcon();if(soundOn)sfx('pop');});
+sndIcon();
+load(0);
+}
+</script>
+</body>
+</html>
