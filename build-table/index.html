@@ -13,9 +13,9 @@
    COLOUR soft sky ground, white cards with pastel edges, coral, leaf green and sunny yellow
    TYPE Fredoka for numbers and titles, Nunito for words
    LAYOUT phone: bird and bubble, scene, table, keypad; wide: scene left, table and keypad right */
-:root{color-scheme:light dark;--bg:light-dark(#eef7ff,#14202b);--bg2:light-dark(#ffffff,#18242f);--card:light-dark(#ffffff,#1d2b38);--ink:light-dark(#273449,#eef3f8);--soft:light-dark(#62708a,#a9b7c6);--line:light-dark(#d6e6f5,#2c3e50);--coral:light-dark(#ff7a59,#ff8f73);--leaf:light-dark(#2fa86b,#5fd39a);--sun:light-dark(#ffb703,#ffc93c);--sky:light-dark(#4aa3df,#7cc0ee);--key:light-dark(#f4f9ff,#223344)}
+:root{color-scheme:light;--bg:#fff3d6;--bg2:#ffffff;--card:#ffffff;--ink:#273449;--soft:#62708a;--line:#d6e6f5;--coral:#ff7a59;--leaf:#2fa86b;--sun:#ffb703;--sky:#4aa3df;--key:#f4f9ff}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:linear-gradient(var(--bg),var(--bg2) 420px);background-color:var(--bg2);color:var(--ink);font:500 18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -43,8 +43,8 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .fig svg{display:block;width:100%;height:auto;max-height:52vh}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{min-height:52px;padding:0 22px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 19px Fredoka,sans-serif;cursor:pointer}
-.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--coral) 60%,#000)}
-.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--coral) 60%,#000)}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 #994935}
+.btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 #994935}
 .btn[disabled]{opacity:.35;cursor:default;box-shadow:none}
 .tbl{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 14px;margin-bottom:12px}
 .tbl h2{font:600 18px Fredoka,sans-serif;margin:2px 0 6px;color:var(--soft)}
@@ -52,19 +52,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .r.later{color:var(--line)}
 .r .ex{white-space:nowrap}
 .box{width:64px;height:44px;border-radius:14px;border:2px dashed var(--line);background:var(--key);color:var(--ink);font:600 24px Fredoka,sans-serif;display:inline-flex;align-items:center;justify-content:center}
-.box.on{border:2.5px solid var(--sky);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 22%,transparent)}
+.box.on{border:2.5px solid var(--sky);background:var(--card);box-shadow:0 0 0 4px rgba(74,163,223,0.22)}
 .box.good{border-color:transparent;background:transparent;color:var(--leaf);justify-content:flex-start}
-.plus{font:600 16px Fredoka,sans-serif;color:#b47b00;background:color-mix(in srgb,var(--sun) 28%,transparent);border-radius:12px;padding:0 8px;justify-self:start;white-space:nowrap}
+.plus{font:600 16px Fredoka,sans-serif;color:#b47b00;background:rgba(255,183,3,0.28);border-radius:12px;padding:0 8px;justify-self:start;white-space:nowrap}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .key{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 26px Fredoka,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
-.key.go{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--leaf) 60%,#000)}
+.key.go{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 0 #1c6540}
 .quiz{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}
 .quiz .q{font:600 clamp(34px,8vw,46px)/1.1 Fredoka,sans-serif;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .quiz .q .box{width:88px;height:60px;font-size:34px}
 .stars{display:flex;gap:4px;margin-top:10px;font-size:22px;line-height:1;color:var(--line)}
 .stars .on{color:var(--sun)}
-.sum{border-radius:22px;padding:16px;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);margin-bottom:12px;text-align:center}
+.sum{border-radius:22px;padding:16px;background:#ffefc8;border:2px solid var(--sun);margin-bottom:12px;text-align:center}
 .sum p{margin:0 0 6px}
 .big{font:600 clamp(26px,6vw,34px)/1.15 Fredoka,sans-serif}
 .medal{font-size:46px;line-height:1;color:var(--sun)}
@@ -113,7 +113,7 @@ h1,.note{display:none}
 .sum .big{font-size:22px}
 .sum p{font-size:15px;margin:0 0 4px}
 }
-.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fx{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden;z-index:9}
 .fx i{position:absolute;width:12px;height:12px;border-radius:3px}
 @media(prefers-reduced-motion:no-preference){
 .new{animation:pop .45s cubic-bezier(.3,1.5,.6,1);transform-box:fill-box;transform-origin:center}
@@ -183,6 +183,7 @@ h1,.note{display:none}
   <p class="note">Prototype. Scenes and order of tables (2, 5, 3, 4, 6, 7, 8, 9, 1) follow the PNG Grade 2 National Mathematics Textbook, Multiplication (2) and (3).</p>
 </div>
 <div class="fx" id="fx"></div>
+<script src="../store.js"></script>
 <script>
 {
 const SC={
@@ -224,8 +225,7 @@ const T={
 const $=id=>document.getElementById(id);
 const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let st={},sceneKey='';
-let done={};
-try{done=JSON.parse(localStorage.getItem('btt-done')||'{}')}catch(e){done={}}
+const R=window.KK?KK.rec('build'):{};R.done=R.done||{};R.fast=R.fast||{};const done=R.done;if(window.KK)KK.bar();
 function start(c){
   st={c,n:1,ans:{},on:1,phase:'build',input:'',up:null,upDone:true,hint:false,msg:T.type,mk:'',q:[],qi:0,qt:0,slow:[],wrongK:null};
   sceneKey='';render();
@@ -492,7 +492,7 @@ function ok(){
       st.wrongK=null;st.qi++;st.input='';
       st.msg=T.good(c,k,v);st.mk='good';
       if(st.qi>=st.q.length){
-        st.phase='end';st.msg='';done[c]=1;try{localStorage.setItem('btt-done',JSON.stringify(done))}catch(e){}
+        st.phase='end';st.msg='';done[c]=1;if(!st.slow.length)R.fast[c]=1;window.KK&&KK.save();
         render();cheer(30);sfx('fan');return;
       }
       st.qt=performance.now();render();cheer(5);sfx('good');return;
@@ -519,7 +519,7 @@ $('acts').addEventListener('click',e=>{
   const id=e.target.id;
   if(id==='more'){st.n++;st.msg='';st.mk='';render();}
   if(id==='mix')mixStart([1,2,3,4,5,6,7,8,9]);
-  if(id==='next')start(ORDER.at((ORDER.indexOf(st.c)+1)%ORDER.length));
+  if(id==='next')start(ORDER[(ORDER.indexOf(st.c)+1)%ORDER.length]);
   if(id==='again'){const sl=[...new Set(st.slow)];mixStart(sl.length?sl:[1,2,3,4,5,6,7,8,9]);}
 });
 document.addEventListener('keydown',e=>{
