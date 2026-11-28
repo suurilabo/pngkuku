@@ -414,13 +414,13 @@ function choose(i){ // i: 0,1 or 'same'
     else{st.msg=T.pTry(ex(A),va,ex(B),vb)+' '+why(A,B);st.mk='try';sfx('try');render();}
     return;
   }
-  if(right){st.msg=T.bigGood(ex(A),va,ex(B),vb)+' '+why(A,B);st.mk='good';sfx('good');render();cheer(10);}
+  if(right){st.msg=T.bigGood(ex(A),va,ex(B),vb)+' '+why(A,B);st.mk='good';sfx('good');if(window.KK)KK.tryPop();render();cheer(10);}
   else{st.msg=T.bigTry(ex(A),va,ex(B),vb)+' '+why(A,B);st.mk='try';sfx('try');render();}
 }
 function pickSame(i){
   if(st.ph!=='ask'||st.flip.includes(i))return;
   const f=st.cards[i];st.flip.push(i);
-  if(f===st.C){st.ph='right';seen[2]=1;st.msg=T.findGood(ex(st.A),ex(f),val(f));st.mk='good';sfx('good');render();cheer(12);return;}
+  if(f===st.C){st.ph='right';seen[2]=1;st.msg=T.findGood(ex(st.A),ex(f),val(f));st.mk='good';sfx('good');if(window.KK)KK.tryPop();render();cheer(12);return;}
   st.msg=T.findTry(ex(f),val(f));st.mk='try';sfx('try');render();
 }
 
