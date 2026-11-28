@@ -15,10 +15,21 @@
   const GAMES=[
     {id:'whatis',name:'What is ×?',path:'what-is/index.html',max:18,stars:r=>sum(r.lv)},
     {id:'build',name:'Build the Table',path:'build-table/index.html',max:18,stars:r=>cnt(r.done)+cnt(r.fast)},
+    {id:'cards',name:'Card game',path:'cards/index.html',max:12,stars:r=>sum(r.lv)},
     {id:'split',name:'Split the Dots',path:'split-dots/index.html',max:14,stars:r=>cnt(r.fin)+cnt(r.two)},
-    {id:'secrets',name:'Table secrets',path:'secrets/index.html',max:18,stars:r=>sum(r.lv)},
-    {id:'cards',name:'Card game',path:'cards/index.html',max:12,stars:r=>sum(r.lv)}
+    {id:'secrets',name:'Table secrets',path:'secrets/index.html',max:18,stars:r=>sum(r.lv)}
   ];
+  /* Games open one after another, in the order of the textbook:
+     What is × first; Build the Table when What is × is finished; Card game when the 2, 5, 3 and 4 tables are built;
+     Split the Dots, Table secrets and the medal challenge when all nine tables are built. */
+  const builtAll=R=>[1,2,3,4,5,6,7,8,9].every(t=>(R.build||{}).done&&R.build.done[t]);
+  const OPEN={
+    whatis:()=>true,
+    build:R=>[1,2,3].every(i=>((R.whatis||{}).lv||{})[i]>=6),
+    cards:R=>[2,5,3,4].every(t=>(R.build||{}).done&&R.build.done[t]),
+    split:builtAll, secrets:builtAll, medal:builtAll
+  };
+  const NEED={build:'Finish What is × to open',cards:'Build the 2, 5, 3 and 4 tables to open',split:'Build all the tables to open',secrets:'Build all the tables to open',medal:'Build all the tables to open'};
   /* Ranks 15 (first) to 1 (top), like abacus grades. Stars from any game count, so a child can start anywhere.
      One session reaches the first rank (15) at most; later ranks come slowly. From rank 14 the stars must come from at least 2 games, from rank 10 from at least 3,
      and from rank 5 every game needs at least 3 stars, so one game alone is not enough. */
@@ -52,6 +63,9 @@
       /* wait a moment so the game's own "well done" shows first */
       setTimeout(show,1800);
     },
+    NEED,
+    isOpen(id,game){return !!db.openAll||OPEN[game]((db.rec[id])||{});},
+    openAll(on){db.openAll=!!on;write();},
     medalOf(id){return(((db.rec[id]||{}).medal)||{}).medal||0;},
     bestOf(id){return(((db.rec[id]||{}).medal)||{}).best||0;},
     player(){return db.players.find(p=>p.id===db.cur)||null;},

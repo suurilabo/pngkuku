@@ -19,6 +19,10 @@ A smartphone-friendly practice app for multiplication tables that teaches the *m
 
 The home page asks who is playing. Each player's stars are kept in the phone's browser storage (`store.js`), so several children can share one phone. Nothing is sent anywhere.
 
+## Games open in order
+
+At first only What is × is open. Build the Table opens when What is × is finished, the Card game when the 2, 5, 3 and 4 tables are built, and Split the Dots, Table secrets and the Medal challenge when all nine tables are built. A teacher can open all games on a phone by tapping the title "Times tables" five times (tap five times again to close them).
+
 ## Ranks
 
 Stars from every game add up to a rank, from Rank 15 (first) to Rank 1 (top), like abacus grades. A child can start with any game. One session reaches the first rank (15) at most; later ranks come slowly. From Rank 14 the stars must come from at least 2 games, from Rank 10 from at least 3, and from Rank 5 every game needs at least 3 stars. When a child moves up, a "rank up" screen shows. The medal challenge is separate: it gives bronze, silver and gold medals.

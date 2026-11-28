@@ -45,6 +45,11 @@ p.sub{margin:0 0 16px;color:var(--soft)}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--sun)}
 .hide{display:none}
+.games .locked{display:flex;align-items:center;gap:14px;color:var(--soft);background:#eef2f6;border:2px dashed var(--line);border-radius:22px;padding:12px 16px;margin-bottom:12px}
+.games .locked b{display:block;font:600 19px Fredoka,sans-serif;color:#8a96a8}
+.games .locked small{font-size:14px}
+.games .locked .ic{width:44px;height:44px}
+.new{font:600 13px Fredoka,sans-serif;font-style:normal;color:#fff;background:#e63946;border-radius:10px;padding:1px 8px;vertical-align:3px}
 .rank{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px 14px;margin:6px 0 0;cursor:pointer;color:var(--ink);font:inherit}
 .rank .rt{flex:1;min-width:0}
 .rank b{display:block;font:600 24px Fredoka,sans-serif}
@@ -150,13 +155,22 @@ function menu(how){
   $('wdot').style.background=p.color;$('wname').innerHTML=(KK.medalOf(p.id)===3?'<span class="crown">'+CROWN+'</span> ':'')+esc(p.name);$('wtot').innerHTML='★ '+KK.total(p.id)+' '+medalRow(p.id);
   rankCard(p);
   KK.save();
-  $('games').innerHTML=KK.GAMES.map(g=>{const s=KK.starsOf(p.id,g.id),[bg,t]=ICON[g.id];return`<a href="${g.path}"><span class="ic" style="background:${bg}">${t}</span><span style="flex:1;min-width:0"><b>${g.name}</b><small>${SUB[g.id]}</small><span class="bar"><i style="width:${Math.round(100*s/g.max)}%"></i></span></span><span class="st">★ ${s}/${g.max}</span></a>`;}).join('')+medalCard(p);
+  /* games open in textbook order; a game that has just opened gets a "New!" label */
+  const seen=p.seen||(p.seen={}),fresh=[];
+  $('games').innerHTML=KK.GAMES.map(g=>{const s=KK.starsOf(p.id,g.id),[bg,t]=ICON[g.id],open=KK.isOpen(p.id,g.id);
+    if(!open)return`<div class="locked" aria-disabled="true"><span class="ic" style="background:#c4d0dc">${LOCK}</span><span style="flex:1;min-width:0"><b>${g.name}</b><small>${KK.NEED[g.id]}</small></span></div>`;
+    const isNew=g.id!=='whatis'&&!seen[g.id];if(isNew)fresh.push(g.name);
+    return`<a href="${g.path}" data-g="${g.id}"><span class="ic" style="background:${bg}">${t}</span><span style="flex:1;min-width:0"><b>${g.name}${isNew?' <em class="new">New!</em>':''}</b><small>${SUB[g.id]}</small><span class="bar"><i style="width:${Math.round(100*s/g.max)}%"></i></span></span><span class="st">★ ${s}/${g.max}</span></a>`;}).join('')+medalCard(p);
+  if(KK.isOpen(p.id,'medal')&&!seen.medal)fresh.push('Medal challenge');
+  if(fresh.length)say(`<b>${n}</b>, a new game is open: <b>${fresh.join(', ')}</b>!`);
+  else if(!KK.isOpen(p.id,'build'))say(how==='new'?NEW(n)+' Start with <b>What is ×?</b>':`Hi <b>${n}</b>! Let's play <b>What is ×?</b>`);
 }
+const LOCK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
 const CROWN='<svg viewBox="0 0 64 40" width="30" height="19" aria-label="champion"><path d="M4 34L8 8L22 22L32 4L42 22L56 8L60 34Z" fill="#ffb703" stroke="#b47b00" stroke-width="2"/><rect x="4" y="31" width="56" height="7" rx="2" fill="#e0a100"/></svg>';
 function medalRow(id){const m=KK.medalOf(id);return m?`<span class="mrow" aria-label="${KK.MEDALS[m]} medal">${[1,2,3].filter(i=>i<=m).map(i=>`<i style="background:${MCOL[i]}"></i>`).join('')}</span>`:'';}
 const MCOL=['#d6e6f5','#cd7f32','#9aa5b1','#ffb703'];
 function medalIcon(m){return`<svg viewBox="0 0 60 60" width="52" height="52" aria-hidden="true"><path d="M18 2h10l6 20h-10zM42 2h-10l-6 20h10z" fill="${m?'#c8102e':'#c4d4e4'}"/><circle cx="30" cy="38" r="18" fill="${MCOL[m]}"/><circle cx="30" cy="38" r="12" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/></svg>`;}
-function medalCard(p){const m=KK.medalOf(p.id),b=KK.bestOf(p.id);return`<a href="medal/index.html">${medalIcon(m)}<span style="flex:1;min-width:0"><b>Medal challenge</b><small>${m===3?'Champion! ':m?KK.MEDALS[m]+' medal · ':'Bronze, silver, gold · '}${m<3?'Next: '+KK.MEDALS[m+1].toLowerCase():'All medals'}</small></span></a>`;}
+function medalCard(p){const m=KK.medalOf(p.id),b=KK.bestOf(p.id);if(!KK.isOpen(p.id,'medal'))return`<div class="locked" aria-disabled="true"><span class="ic" style="background:#c4d0dc">${LOCK}</span><span style="flex:1;min-width:0"><b>Medal challenge</b><small>${KK.NEED.medal}</small></span></div>`;const isNew=!(p.seen||{}).medal;return`<a href="medal/index.html" data-g="medal">${medalIcon(m)}<span style="flex:1;min-width:0"><b>Medal challenge${isNew?' <em class="new">New!</em>':''}</b><small>${m===3?'Champion! ':m?KK.MEDALS[m]+' medal · ':'Bronze, silver, gold · '}${m<3?'Next: '+KK.MEDALS[m+1].toLowerCase():'All medals'}</small></span></a>`;}
 $('players').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){const p=KK.db.players.find(x=>x.id===d.dataset.del);if(p&&confirm(`Remove ${p.name} and all their stars?`)){KK.remove(p.id);pick();}return;}
@@ -168,6 +182,10 @@ $('ok').addEventListener('click',()=>{const n=$('name').value.trim();if(!n){$('n
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('ok').click();});
 $('cancel').addEventListener('click',()=>{$('new').classList.add('hide');pick();if(KK.db.players.length)$('new').classList.add('hide');});
 $('change').addEventListener('click',pick);
+$('games').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');const p=KK.player();if(a&&p){(p.seen||(p.seen={}))[a.dataset.g]=1;KK.save();}});
+/* for teachers: tap the title 5 times to open (or close) all games on this phone */
+{let taps=[];document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
+  if(taps.length>=5){taps=[];const on=!KK.db.openAll;if(confirm(on?'Open all games on this phone? (for teachers)':'Close the games again, in textbook order?')){KK.openAll(on);KK.player()&&menu('back');}}});}
 $('rank').addEventListener('click',ladder);
 $('ladder').addEventListener('click',e=>{if(e.target.id==='lclose'||e.target.id==='ladder')$('ladder').classList.add('hide');});
 KK.player()?menu('back'):pick();
