@@ -20,10 +20,10 @@
     {id:'cards',name:'Card game',path:'cards/index.html',max:12,stars:r=>sum(r.lv)}
   ];
   /* Ranks 20 (first) to 1 (top), like abacus grades. Stars from any game count, so a child can start anywhere.
-     Early ranks come fast; later ones slowly. From rank 10 the stars must come from at least 3 games,
+     Early ranks come quickly (one game gives one or two), later ones slowly. From rank 15 the stars must come from at least 2 games, from rank 10 from at least 3,
      and from rank 5 every game needs at least 3 stars, so one game alone is not enough. */
-  const RANKS=[[20,1],[19,2],[18,4],[17,6],[16,8],[15,11],[14,14],[13,17],[12,20],[11,24],[10,28],[9,32],[8,37],[7,42],[6,47],[5,53],[4,59],[3,65],[2,72],[1,78]];
-  const RULE=r=>r<=5?{each:3}:r<=10?{games:3}:{};
+  const RANKS=[[20,2],[19,4],[18,7],[17,10],[16,13],[15,17],[14,21],[13,25],[12,29],[11,33],[10,37],[9,41],[8,46],[7,51],[6,56],[5,61],[4,66],[3,71],[2,75],[1,79]];
+  const RULE=r=>r<=5?{each:3}:r<=10?{games:3}:r<=15?{games:2}:{};
   /* the medal game is not counted in stars: it gives bronze, silver and gold medals */
   const MEDALS=['','Bronze','Silver','Gold'];
   const KK={

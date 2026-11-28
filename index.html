@@ -139,7 +139,7 @@ function rankCard(p){
 }
 function ladder(){
   const p=KK.player();if(!p)return;const r=KK.rankOf(p.id);
-  $('ladder').innerHTML=`<div class="sheet"><h3>Ranks</h3><p>Start at Rank 20. Stars from every game count. Rank 1 is the top.</p><ol>${KK.RANKS.map(([q,need])=>`<li class="${q===r?'now':q>r?'got':''}">${KK.badge(q,30)}<span>Rank ${q}</span><small>★ ${need}${q<=5?' · 3★ in every game':q<=10?' · 3 games':''}</small></li>`).join('')}</ol><p style="margin-top:12px;text-align:center"><button class="btn main" id="lclose">OK</button></p></div>`;
+  $('ladder').innerHTML=`<div class="sheet"><h3>Ranks</h3><p>Start at Rank 20. Stars from every game count. Rank 1 is the top.</p><ol>${KK.RANKS.map(([q,need])=>`<li class="${q===r?'now':q>r?'got':''}">${KK.badge(q,30)}<span>Rank ${q}</span><small>★ ${need}${q<=5?' · 3★ in every game':q<=10?' · 3 games':q<=15?' · 2 games':''}</small></li>`).join('')}</ol><p style="margin-top:12px;text-align:center"><button class="btn main" id="lclose">OK</button></p></div>`;
   $('ladder').classList.remove('hide');
   const now=$('ladder').querySelector('.now');if(now)now.scrollIntoView({block:'center'});
 }

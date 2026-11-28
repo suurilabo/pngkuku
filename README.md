@@ -21,7 +21,7 @@ The home page asks who is playing. Each player's stars are kept in the phone's b
 
 ## Ranks
 
-Stars from every game add up to a rank, from Rank 20 (first) to Rank 1 (top), like abacus grades. A child can start with any game. Early ranks come quickly, later ones slowly. From Rank 10 the stars must come from at least 3 games, and from Rank 5 every game needs at least 3 stars. When a child moves up, a "rank up" screen shows. The medal challenge is separate: it gives bronze, silver and gold medals.
+Stars from every game add up to a rank, from Rank 20 (first) to Rank 1 (top), like abacus grades. A child can start with any game. Early ranks come quickly (one game gives one or two), later ones slowly. From Rank 15 the stars must come from at least 2 games, from Rank 10 from at least 3, and from Rank 5 every game needs at least 3 stars. When a child moves up, a "rank up" screen shows. The medal challenge is separate: it gives bronze, silver and gold medals.
 
 ## Works offline
 
