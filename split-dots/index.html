@@ -229,13 +229,13 @@ function parts(){
   return st.cut.d==='h'?[[c,q],[c,k-q]]:[[q,k],[c-q,k]];
 }
 /* geometry: one grass field; k rows (one row = one group), c balls in each row */
-const U=40,PAD=22,TOP=20,LAB=48;
-function geo(){const [c,k]=cur();return{W:2*PAD+c*U+LAB,H:2*TOP+k*U,c,k};}
+const U=40,PAD=70,TOP=20;
+function geo(){const [c,k]=cur();return{W:2*PAD+c*U,H:2*TOP+k*U,c,k};}
 const bx=i=>PAD+i*U, by=r=>TOP+r*U;
 function scene(){
   const {W,H,c,k}=geo(),svg=$('scene'),pr=st.cut?parts():null;
   let o=`<defs><pattern id="mow" width="${2*U}" height="${2*U}" patternUnits="userSpaceOnUse" x="${PAD}" y="${TOP}"><rect width="${2*U}" height="${2*U}" fill="#7cc46b"/><rect width="${U}" height="${U}" fill="#86cf74"/><rect x="${U}" y="${U}" width="${U}" height="${U}" fill="#86cf74"/></pattern></defs>`;
-  o+=`<rect width="${W}" height="${H}" fill="#6dbb5d"/><rect x="${PAD-8}" y="${TOP-8}" width="${c*U+16}" height="${k*U+16}" rx="10" fill="url(#mow)" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/>`;
+  o+=`<rect width="${W}" height="${H}" fill="#6dbb5d"/><rect x="${PAD-8}" y="${TOP-8}" width="${c*U+16}" height="${k*U+16}" rx="10" fill="#7cc46b" stroke="#fff" stroke-opacity=".8" stroke-width="2.5"/><rect x="${PAD}" y="${TOP}" width="${c*U}" height="${k*U}" fill="url(#mow)"/>`;
   for(let r=0;r<k;r++)for(let i=0;i<c;i++){
     let f='#a0522d',dim=false;
     if(st.cut){const inA=st.cut.d==='h'?r<st.cut.k:i<st.cut.k;f=inA?'#ff7a59':'#ffb703';if(st.hint&&st.hint!==(inA?'a':'b'))dim=true;}
@@ -252,7 +252,7 @@ function scene(){
     o+=st.cut.d==='h'?`<line class="cutline" x1="${PAD-12}" x2="${PAD+c*U+12}" y1="${by(q)}" y2="${by(q)}" stroke="#fff" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>`
       :`<line class="cutline" x1="${bx(q)}" x2="${bx(q)}" y1="${TOP-12}" y2="${TOP+k*U+12}" stroke="#fff" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>`;
   }
-  if(st.step==='cut'&&!st.cut)o+=`<g fill="#fff" opacity=".8">${[...Array(c-1)].map((_,i)=>`<path d="M${bx(i+1)-5} 3l5 7l5-7z"/>`).join('')}${[...Array(k-1)].map((_,r)=>`<path d="M3 ${by(r+1)-5}l7 5l-7 5z"/>`).join('')}</g>`;
+  if(st.step==='cut'&&!st.cut)o+=`<g fill="#fff" opacity=".8">${[...Array(c-1)].map((_,i)=>`<path d="M${bx(i+1)-5} 3l5 7l5-7z"/>`).join('')}${[...Array(k-1)].map((_,r)=>`<path d="M${PAD-24} ${by(r+1)-5}l7 5l-7 5z"/>`).join('')}</g>`;
   o+=`<line id="ghost" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.setAttribute('aria-label',`${k} rows with ${c} rugby balls in each row`);
