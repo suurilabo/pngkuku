@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Times Tables</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef7ff,#14202b);--card:light-dark(#ffffff,#1d2b38);--ink:light-dark(#273449,#eef3f8);--soft:light-dark(#62708a,#a9b7c6);--line:light-dark(#d6e6f5,#2c3e50)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 18px/1.5 Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:520px}
+h1{font:600 clamp(32px,8vw,44px)/1.1 Fredoka,sans-serif;margin:0 0 6px}
+p{margin:0 0 22px;color:var(--soft)}
+a{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:14px}
+a:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+.dot{width:54px;height:54px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;font:600 26px Fredoka,sans-serif;color:#fff}
+b{display:block;font:600 22px Fredoka,sans-serif}
+small{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Times tables</h1>
+  <p>Learn what multiplication means, one group at a time.</p>
+  <a href="build-table/index.html"><span class="dot" style="background:#ff7a59">2×</span><span><b>Build the table</b><small>Add one more group and find the answer.</small></span></a>
+  <a href="split-dots/index.html"><span class="dot" style="background:#4aa3df">✂</span><span><b>Split the dots</b><small>Cut a big fact into facts you know.</small></span></a>
+</main>
+</body>
+</html>
