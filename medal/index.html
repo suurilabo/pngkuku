@@ -263,6 +263,36 @@ h1,.note{display:none}
 .medals svg{width:38px;height:38px}
 .chips{display:none}
 }
+
+/* failure scene: Kokomo close-up */
+.tnt{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:rgba(18,30,40,.72);text-align:center;cursor:pointer;overflow:hidden}
+.tnt.t1{background:radial-gradient(circle at 50% 40%,rgba(255,183,3,.45),rgba(18,30,40,.8) 70%)}
+.tnt.t2{background:radial-gradient(circle at 50% 40%,rgba(154,165,177,.5),rgba(18,30,40,.85) 70%)}
+.tnt.t3{background:rgba(10,12,20,.9)}
+.tfly{position:relative;width:170px;height:170px}
+.tbird{width:170px;height:170px;display:block}
+.tcrown{position:absolute;left:50%;top:-22px;width:56px;margin-left:-28px;transform:rotate(-14deg);opacity:.9}
+.tsay{position:relative;margin-top:8px;max-width:360px;background:#fff;color:#273449;border-radius:22px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tsay:before{content:"";position:absolute;left:50%;top:-12px;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#fff}
+.tbig{margin:0;font:700 clamp(28px,8vw,40px)/1.1 Fredoka,sans-serif;color:var(--mc)}
+.t1 .tbig{color:#e85d04}.t2 .tbig{color:#5c6b7a}.t3 .tbig{color:#b47b00}
+.tsub{margin:8px 0 0;font-weight:700;font-size:18px;line-height:1.35}
+.tscore{margin:8px 0 0;font:600 16px Fredoka,sans-serif;color:var(--soft)}
+.ttap{margin:14px 0 0;color:#fff;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s}
+.tnt.ready .ttap{opacity:.85}
+.tnt.bye{opacity:0;transition:opacity .4s}
+@media(prefers-reduced-motion:no-preference){
+.tfly{animation:tIn 1s cubic-bezier(.3,1.3,.5,1) both}
+.tsay{animation:tPop .45s .75s cubic-bezier(.2,1.5,.4,1) both}
+.t1 .tbig{animation:tBounce .9s 1.2s ease-in-out 3}
+.t2 .tbird{animation:tLaugh .32s 1.1s ease-in-out 6}
+.t3 .tfly{animation:tSlow 1.4s ease-out both}
+@keyframes tIn{0%{transform:translate(70vw,-40vh) scale(.3) rotate(30deg)}55%{transform:translate(-30px,10px) scale(1.25) rotate(-8deg)}100%{transform:none}}
+@keyframes tSlow{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes tBounce{0%,100%{transform:none}50%{transform:scale(1.12) rotate(-3deg)}}
+@keyframes tLaugh{0%,100%{transform:none}25%{transform:rotate(-7deg) translateY(-6px)}75%{transform:rotate(7deg) translateY(-6px)}}
+}
 </style>
 </head>
 <body>
@@ -302,7 +332,7 @@ h1,.note{display:none}
 <script src="../store.js"></script>
 <script>
 {
-const R=window.KK?KK.rec('medal'):{};R.weak=R.weak||{};R.medal=R.medal||0;R.bests=R.bests||{1:0,2:0,3:0};R.pend=R.pend||{};R.runs=R.runs||0;
+const R=window.KK?KK.rec('medal'):{};R.weak=R.weak||{};R.medal=R.medal||0;R.bests=R.bests||{1:0,2:0,3:0};R.pend=R.pend||{};R.runs=R.runs||0;R.fails=R.fails||{};
 if(R.best&&!R.bests[1])R.bests[1]=Math.min(R.best,30);
 if(window.KK)KK.bar();
 const save=()=>{R.best=Math.max(R.bests[1],R.bests[2],R.bests[3]);window.KK&&KK.save();};
@@ -393,15 +423,66 @@ function start(t){
 function miss(why){
   clearTimeout(timerT);
   const k=key(st.a,st.b);R.weak[k]=Math.min(5,(R.weak[k]||0)+2);st.why=why;
-  st.lives--;
+  st.bad=st.input;st.lives--;
   if(st.lives>0){st.due.push({k,at:st.n+5});st.ph='oops';save();sfx('try');render();return;}
   R.pend[st.t]=k;if(st.n>R.bests[st.t])R.bests[st.t]=st.n;save();
-  st.ph='over';sfx('try');render();
+  R.fails[st.t]=(R.fails[st.t]||0)+1;save();
+  st.ph='over';sfx('try');render();setTimeout(taunt,250);
 }
+/* ---------- when a run ends: Kokomo flies in close and talks ----------
+   bronze: big cheer-up; silver: teasing to wake up the fighting spirit; gold: one-line reason + "gold is far away" */
+let lastTaunt='';
+function taunt(){
+  const t=st.t,n=st.n,g=TIERS[t].goal,left=g-n,f=`${st.a} × ${st.b}`,v=st.a*st.b,bad=st.bad,late=st.why==='late';
+  const nb=n>st.startBest,fails=R.fails[t]||1,L=TIERS[t].limit(Math.max(0,n));
+  const p=window.KK&&KK.player(),nm=p?p.name.replace(/[<>&]/g,''):'';
+  const you=nm||'friend';
+  let big,sub,list;
+  if(t===1){
+    list=[];
+    if(left<=5)list.push([`SO CLOSE!`,`Only ${left} more, ${you}! Bronze is right there. Go again!`]);
+    if(nb&&n>0)list.push([`New best: ${n}!`,`You are getting stronger, ${you}. One more try!`]);
+    if(n<5)list.push([`Warm-up done!`,`Now your brain is awake. Let's go again!`]);
+    if(fails>=3)list.push([`Never give up!`,`Champions miss too. Then they try again. You can do it, ${you}!`]);
+    if(n>=15&&left>5)list.push([`Halfway there!`,`${n} right already, ${you}. Bronze is getting closer!`]);
+    if(n>=5)list.push([`Keep going, ${you}!`,`${n} right! Bronze is waiting for you.`]);
+    list.push([`Almost, almost!`,`Shake it off and try again. You've got this!`]);
+    sub=null;
+  }else if(t===2){
+    list=[];
+    if(late){list.push([`Too slow!`,`The clock beat you, ${you}. Hehe. Want a rematch?`],[`Tick tock… BOOM!`,`${L} seconds was too fast for you? Really?`]);}
+    else{list.push([`Oops! ${f} = ${v}`,`Not ${bad}! Easy one, right? So why did you miss it?`]);}
+    const easy=[st.a,st.b].some(x=>x===1||x===2||x===5||x===10);
+    if(!late&&easy)list.push([`${f}?! Really?`,`That's a baby one, ${you}! Even Kokomo knows it.`]);
+    if(!late&&!easy&&st.a>=6&&st.b>=6)list.push([`Got you with ${f}!`,`Kokomo knows your weak spot now. Hehe. Fix it if you can!`]);
+    if(n>=40&&left>10)list.push([`Halfway… and you fell!`,`Ouch! ${n} right, then BOOM. Again?`]);
+    if(left<=10)list.push([`${left} from silver… and you dropped it!`,`Can you finish next time? I don't think so… prove me wrong!`]);
+    if(n<10)list.push([`Already?! Only ${n}?`,`I thought you were good at times tables, ${you}.`]);
+    if(nb)list.push([`New best: ${n}. Not bad…`,`…for a beginner. Silver needs 81. Hehe.`]);
+    if(fails>=3)list.push([`${fails} tries. Still no silver!`,`Are you giving up, ${you}? I bet you are.`]);
+    list.push([`Silver? Not today!`,`Silver is for the strong. Are you strong, ${you}?`],[`Hahaha!`,`Kokomo wins again! Come back when you are ready.`]);
+  }else{
+    const why=late?`Too slow on ${f}. ${L} seconds is the gold speed.`:`${f} is ${v}, not ${bad}.`;
+    list=[[`Gold? Not yet.`,why],[`Gold is still far away.`,why],[`Only the best get gold.`,why+` Are you the best?`]];
+    if(left<=10)list.push([`So near… still no gold.`,why]);
+  }
+  let k=list.filter(x=>x[0]!==lastTaunt);if(!k.length)k=list;const c=k[Math.floor(Math.random()*k.length)];lastTaunt=c[0];big=c[0];sub=c[1];
+  const o=document.createElement('div');o.className='tnt t'+t;o.style.setProperty('--mc',MC[t]);
+  const pet=$('bird').outerHTML.replace(/\sid="bird"/,'').replace(/class="[^"]*"/,'class="tbird"');
+  o.innerHTML=`<div class="tfly">${pet}${t===3?`<div class="tcrown">${crown()}</div>`:''}</div><div class="tsay"><p class="tbig">${big}</p><p class="tsub">${sub}</p><p class="tscore">${n} / ${g}${nb&&n>0?' · new best!':''}</p></div><p class="ttap">Tap to go on</p>`;
+  document.body.appendChild(o);
+  if(t===1){SFX.up();for(let i=0;i<3;i++)setTimeout(()=>o.isConnected&&burst(20+Math.random()*60,15+Math.random()*30,20),500+i*450);}
+  else if(t===2)SFX.laugh();else SFX.low();
+  let can=false;setTimeout(()=>{can=true;o.classList.add('ready');},1300);
+  const close=()=>{if(!o.isConnected)return;o.classList.add('bye');setTimeout(()=>o.remove(),450);};
+  o.addEventListener('click',()=>{if(can)close();});
+  setTimeout(close,9000);
+}
+
 function correct(){
   const k=key(st.a,st.b);if(R.weak[k])R.weak[k]=Math.max(0,R.weak[k]-1);
   st.n++;
-  if(st.n>=TIERS[st.t].goal){clearTimeout(timerT);if(st.t>R.medal)R.medal=st.t;R.bests[st.t]=TIERS[st.t].goal;save();if(st.t===3&&!R.goldDate)R.goldDate=new Date().toISOString().slice(0,10);save();st.ph='win';render();celebrate(st.t);return;}
+  if(st.n>=TIERS[st.t].goal){clearTimeout(timerT);if(st.t>R.medal)R.medal=st.t;R.bests[st.t]=TIERS[st.t].goal;save();if(st.t===3&&!R.goldDate)R.goldDate=new Date().toISOString().slice(0,10);save();R.fails[st.t]=0;st.ph='win';render();celebrate(st.t);return;}
   /* a word only sometimes: halfway, 10 more, last one, or a very fast answer (not every time) */
   const dt=(performance.now()-st.t0)/1000,L=TIERS[st.t].limit(st.n-1)||6,c=T.cheer(st.t,st.n);
   let w=c;if(!w&&dt<Math.min(1.6,L*.35)&&st.n-(st.fastAt||-9)>=5){w=T.fast[Math.floor(Math.random()*T.fast.length)];st.fastAt=st.n;}
@@ -518,6 +599,9 @@ try{soundOn=localStorage.getItem('btt-sound')!=='off'}catch(e){}
 function audio(){if(!soundOn)return null;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){return null;}return ac;}
 function tone(f,t0,d,type,v,f2){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05);}
 const SFX={
+  up:()=>{[392,494,587,784,988].forEach((f,i)=>tone(f,i*.09,.2,'triangle',.13));},
+  laugh:()=>{[660,560,660,560,660,520].forEach((f,i)=>tone(f,.2+i*.13,.11,'square',.05));},
+  low:()=>{tone(220,0,.6,'sine',.14,150);tone(165,.5,.9,'sine',.12,110);},
   tap:()=>tone(880,0,.05,'triangle',.05),
   good:()=>{tone(988,0,.08,'triangle',.14);tone(1319,.06,.12,'triangle',.14);},
   try:()=>{tone(392,0,.16,'sine',.12);tone(330,.14,.24,'sine',.12);tone(262,.3,.3,'sine',.12);},
