@@ -43,6 +43,10 @@ Where speed matters (medal challenge, the mix-up round of Build the Table) an an
 
 Turn it on from the teacher menu (tap the title five times), or open any page with `?debug=1` at the end of the address (for example `https://suurilabo.github.io/pngkuku/?debug=1`). A small red DEBUG button then shows at the bottom left of every page. It can open all games, show the intros again, fill the stars of a game, set a medal, clear the current player, and in the medal challenge jump to the last 2 questions. "Debug off" (or `?debug=0`) hides it again. Debug mode is saved on that phone only.
 
+## Add to home screen
+
+The home page has an "Add to home screen" button. On Android Chrome it opens the phone's own install prompt; otherwise it shows the steps (iPhone: Share → Add to Home Screen; Android: ⋮ menu → Add to Home screen). The app then opens full screen from its own icon and works offline. The button hides when the app is already opened from the home screen.
+
 ## Works offline
 
 `sw.js` saves every page the first time the site is opened over the internet. After that the app opens without internet. On Android you can also use "Add to Home screen" to get an app icon.

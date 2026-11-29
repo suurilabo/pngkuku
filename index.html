@@ -78,11 +78,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset
 .note{color:var(--soft);font-size:13px;margin-top:20px}
 .askbg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,43,.5)}.ask{width:min(340px,100%);background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:700 17px Nunito,system-ui,sans-serif;color:#273449}.ask p{margin:0 0 14px;line-height:1.35}.ask div{display:flex;gap:10px}.ask button{flex:1;min-height:48px;border-radius:14px;border:2px solid #d5dee8;background:#fff;font:600 18px Fredoka,system-ui,sans-serif;color:#273449;cursor:pointer}.tmenu{display:flex;flex-direction:column;gap:8px}.tmenu p{margin:0 0 4px}.tmenu button{flex:none}.ask .y{background:#2fa86b;border-color:#2fa86b;color:#fff}
 .rn{font-style:normal;font-size:.8em;color:var(--soft,#62708a)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top h1{margin-right:auto}
+.inst{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid #4aa3df;background:#fff;color:#1d6fa5;font:600 15px Fredoka,system-ui,sans-serif;cursor:pointer}
+.inst.hide{display:none}
+.ihelp ol{margin:6px 0 12px;padding-left:22px;line-height:1.5;font-weight:600;font-size:16px}.ihelp b{color:#1d6fa5}
 </style>
 </head>
 <body>
 <main>
-  <h1>Times tables</h1>
+  <div class="top"><h1>Times tables</h1><button type="button" class="inst hide" id="inst"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7M9 11l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add to home screen</button></div>
   <div class="talk"><svg class="bird" id="bird" width="72" height="72" viewBox="0 0 80 80" aria-hidden="true">
           <g class="body">
             <path d="M18 52C6 62 4 74 10 78C12 70 18 64 26 60Z" fill="#e85d04"/>
@@ -202,6 +206,23 @@ function teacher(){
     if(b.dataset.a==='open'){KK.openAll(!op);KK.player()&&menu('back');}
     if(b.dataset.a==='debug')KK.debugOn(!dg);});
 }
+
+/* "Add to home screen" button: uses the phone's own install prompt when it offers one, otherwise shows the steps */
+{const b=$('inst');let ev=null;
+ const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ let framed=false;try{framed=window.top!==window.self;}catch(e){framed=true;}
+ if(!standalone()&&!framed)b.classList.remove('hide');
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!framed)b.classList.remove('hide');});
+ window.addEventListener('appinstalled',()=>b.classList.add('hide'));
+ b.addEventListener('click',async()=>{
+   if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')b.classList.add('hide');ev=null;return;}
+   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+   const o=document.createElement('div');o.className='askbg';
+   o.innerHTML=`<div class="ask ihelp" role="dialog" aria-modal="true"><p>Put Times Tables on your home screen</p>${ios?
+     `<ol><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`:
+     `<ol><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Tap <b>Add</b> / <b>Install</b>.</li></ol>`}<div><button type="button" class="y">OK</button></div></div>`;
+   document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('button'))o.remove();});
+ });}
 $('rank').addEventListener('click',ladder);
 $('ladder').addEventListener('click',e=>{if(e.target.id==='lclose'||e.target.id==='ladder')$('ladder').classList.add('hide');});
 KK.player()?menu('back'):pick();

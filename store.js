@@ -240,7 +240,7 @@ ${dbgExtra.length?`<h4>This page</h4><p>${dbgExtra.map((x,i)=>btn('x:'+i,x[0])).
   }
   function dbgButton(){
     if(!db.debug||document.querySelector('.kkd-btn'))return;
-    const s=document.createElement('style');s.textContent=`.kkd-btn{position:fixed;left:6px;bottom:6px;z-index:80;padding:4px 8px;border-radius:8px;border:2px solid #c00;background:#fff;color:#c00;font:700 12px system-ui,sans-serif;opacity:.8;cursor:pointer}
+    const s=document.createElement('style');s.textContent=`.kkd-btn{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;min-height:44px;padding:8px 16px;border-radius:22px;border:0;background:#c00;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
 .kkd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:81;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .kkd-box{width:min(460px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 16px;font:14px system-ui,sans-serif;color:#222}
 .kkd h3{margin:0 0 6px;color:#c00}.kkd h4{margin:10px 0 4px;font-size:13px;color:#555}.kkd p{margin:4px 0;display:flex;flex-wrap:wrap;gap:6px}
