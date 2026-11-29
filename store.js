@@ -241,12 +241,13 @@ ${dbgExtra.length?`<h4>This page</h4><p>${dbgExtra.map((x,i)=>btn('x:'+i,x[0])).
   function dbgButton(){
     if(!db.debug||document.querySelector('.kkd-btn'))return;
     const s=document.createElement('style');s.textContent=`.kkd-btn{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;min-height:44px;padding:8px 16px;border-radius:22px;border:0;background:#c00;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.kkd-btn.top{left:50%;transform:translateX(-50%);bottom:auto;top:calc(6px + env(safe-area-inset-top));min-height:36px;padding:5px 14px;font-size:14px}
 .kkd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:81;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .kkd-box{width:min(460px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:12px 14px 16px;font:14px system-ui,sans-serif;color:#222}
 .kkd h3{margin:0 0 6px;color:#c00}.kkd h4{margin:10px 0 4px;font-size:13px;color:#555}.kkd p{margin:4px 0;display:flex;flex-wrap:wrap;gap:6px}
 .kkd button{padding:8px 10px;border-radius:10px;border:1px solid #bbb;background:#f6f6f6;font:600 13px system-ui,sans-serif;cursor:pointer}`;
     document.head.appendChild(s);
-    const b=document.createElement('button');b.className='kkd-btn';b.type='button';b.textContent='DEBUG';b.onclick=dbgPanel;document.body.appendChild(b);
+    const b=document.createElement('button');b.className='kkd-btn'+(document.getElementById('games')?'':' top');b.type='button';b.textContent='DEBUG';b.onclick=dbgPanel;document.body.appendChild(b);
   }
   KK.debugOn=on=>{db.debug=!!on;write();if(on)dbgButton();else{const b=document.querySelector('.kkd-btn');b&&b.remove();}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dbgButton);else setTimeout(dbgButton,0);
