@@ -21,7 +21,7 @@ The home page asks who is playing. Each player's stars are kept in the phone's b
 
 ## Games open in order
 
-At first only What is × is open. Build the Table opens when What is × is finished, the Card game when the 2, 5, 3 and 4 tables are built, and Split the Dots, Table secrets and the Medal challenge when all nine tables are built. A teacher can open all games on a phone by tapping the title "Times tables" five times (tap five times again to close them).
+At first only What is × is open. Build the Table opens when What is × is finished, the Card game when the 2, 5, 3 and 4 tables are built, and Split the Dots, Table secrets and the Medal challenge when all nine tables are built. A teacher can tap the title "Times tables" five times to open the teacher menu: open (or close) all games on this phone, and turn debug mode on or off.
 
 ## Ranks
 
@@ -41,7 +41,7 @@ Where speed matters (medal challenge, the mix-up round of Build the Table) an an
 
 ## Debug mode (for teachers testing)
 
-Open any page with `?debug=1` at the end of the address (for example `https://suurilabo.github.io/pngkuku/?debug=1`). A small red DEBUG button then shows at the bottom left of every page. It can open all games, show the intros again, fill the stars of a game, set a medal, clear the current player, and in the medal challenge jump to the last 2 questions. "Debug off" (or `?debug=0`) hides it again. Debug mode is saved on that phone only.
+Turn it on from the teacher menu (tap the title five times), or open any page with `?debug=1` at the end of the address (for example `https://suurilabo.github.io/pngkuku/?debug=1`). A small red DEBUG button then shows at the bottom left of every page. It can open all games, show the intros again, fill the stars of a game, set a medal, clear the current player, and in the medal challenge jump to the last 2 questions. "Debug off" (or `?debug=0`) hides it again. Debug mode is saved on that phone only.
 
 ## Works offline
 

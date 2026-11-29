@@ -76,7 +76,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset
 .bubble b{font:600 1.1em Fredoka,sans-serif;color:#ff7a59}
 @media(prefers-reduced-motion:no-preference){.bird .body{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.bird.talk .jaw{animation:tk .2s ease-in-out 8 alternate;transform-box:view-box;transform-origin:63px 34px}@keyframes tk{to{transform:rotate(22deg)}}}
 .note{color:var(--soft);font-size:13px;margin-top:20px}
-.askbg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,43,.5)}.ask{width:min(340px,100%);background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:700 17px Nunito,system-ui,sans-serif;color:#273449}.ask p{margin:0 0 14px;line-height:1.35}.ask div{display:flex;gap:10px}.ask button{flex:1;min-height:48px;border-radius:14px;border:2px solid #d5dee8;background:#fff;font:600 18px Fredoka,system-ui,sans-serif;color:#273449;cursor:pointer}.ask .y{background:#2fa86b;border-color:#2fa86b;color:#fff}
+.askbg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,43,.5)}.ask{width:min(340px,100%);background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:700 17px Nunito,system-ui,sans-serif;color:#273449}.ask p{margin:0 0 14px;line-height:1.35}.ask div{display:flex;gap:10px}.ask button{flex:1;min-height:48px;border-radius:14px;border:2px solid #d5dee8;background:#fff;font:600 18px Fredoka,system-ui,sans-serif;color:#273449;cursor:pointer}.tmenu{display:flex;flex-direction:column;gap:8px}.tmenu p{margin:0 0 4px}.tmenu button{flex:none}.ask .y{background:#2fa86b;border-color:#2fa86b;color:#fff}
 .rn{font-style:normal;font-size:.8em;color:var(--soft,#62708a)}
 </style>
 </head>
@@ -188,7 +188,20 @@ $('games').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');co
 /* for teachers: tap the title 5 times to open (or close) all games on this phone */
 function ask(msg,yes){return new Promise(res=>{const o=document.createElement('div');o.className='askbg';o.innerHTML=`<div class="ask" role="dialog" aria-modal="true"><p>${msg}</p><div><button type="button" data-a="0">Cancel</button><button type="button" data-a="1" class="y">${yes||'Yes'}</button></div></div>`;document.body.appendChild(o);o.querySelector('.y').focus();o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();res(!!b&&b.dataset.a==='1');});});}
 {let taps=[];document.querySelector('h1').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
-  if(taps.length>=5){taps=[];const on=!KK.db.openAll;ask(on?'Open all games on this phone? (for teachers)':'Close the games again, in textbook order?',on?'Open all':'Close').then(y=>{if(y){KK.openAll(on);KK.player()&&menu('back');}});}});}
+  if(taps.length>=5){taps=[];teacher();}});}
+/* teacher menu (tap the title 5 times): open all games, debug mode */
+function teacher(){
+  const o=document.createElement('div');o.className='askbg';
+  const op=KK.db.openAll,dg=!!KK.db.debug;
+  o.innerHTML=`<div class="ask tmenu" role="dialog" aria-modal="true"><p>Teacher menu</p>
+<button type="button" data-a="open">${op?'Close games (textbook order)':'Open all games'}</button>
+<button type="button" data-a="debug">${dg?'Debug mode off':'Debug mode on'}</button>
+<button type="button" data-a="x">Close</button></div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;o.remove();if(!b)return;
+    if(b.dataset.a==='open'){KK.openAll(!op);KK.player()&&menu('back');}
+    if(b.dataset.a==='debug')KK.debugOn(!dg);});
+}
 $('rank').addEventListener('click',ladder);
 $('ladder').addEventListener('click',e=>{if(e.target.id==='lclose'||e.target.id==='ladder')$('ladder').classList.add('hide');});
 KK.player()?menu('back'):pick();

@@ -248,6 +248,7 @@ ${dbgExtra.length?`<h4>This page</h4><p>${dbgExtra.map((x,i)=>btn('x:'+i,x[0])).
     document.head.appendChild(s);
     const b=document.createElement('button');b.className='kkd-btn';b.type='button';b.textContent='DEBUG';b.onclick=dbgPanel;document.body.appendChild(b);
   }
+  KK.debugOn=on=>{db.debug=!!on;write();if(on)dbgButton();else{const b=document.querySelector('.kkd-btn');b&&b.remove();}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dbgButton);else setTimeout(dbgButton,0);
   if('serviceWorker' in navigator&&location.protocol==='https:'){
     const here=document.currentScript&&document.currentScript.src;
