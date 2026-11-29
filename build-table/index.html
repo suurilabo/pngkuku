@@ -146,6 +146,7 @@ h1,.note{display:none}
 @keyframes wave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @keyframes fly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 }
+.keys.auto .key.go{visibility:hidden}
 </style>
 </head>
 <body>
@@ -414,12 +415,6 @@ const SFX={
 };
 function sfx(n){if(soundOn&&SFX[n])SFX[n]();}
 function sndIcon(){const b=$('snd');b.setAttribute('aria-pressed',soundOn);b.setAttribute('aria-label',soundOn?'Sound on':'Sound off');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--soft)"/>${soundOn?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>'}</svg>`;}
-function speak(){
-  if(!soundOn||!window.speechSynthesis)return;
-  try{speechSynthesis.cancel();const txt=($('task').textContent+' '+$('msg').textContent).replace(/×/g,' times ').trim();const u=new SpeechSynthesisUtterance(txt);u.lang='en-AU';u.rate=.9;u.pitch=1.15;
-    const v=speechSynthesis.getVoices().find(x=>/^en/.test(x.lang));if(v)u.voice=v;
-    const b=$('bird');b.classList.add('talking');u.onend=()=>b.classList.remove('talking');speechSynthesis.speak(u);}catch(e){}
-}
 function cheer(n){
   if(calm)return;
   const fx=$('fx'),bird=$('bird').getBoundingClientRect(),cols=['#ff7a59','#ffb703','#2fa86b','#4aa3df','#ff8fa3'];
@@ -463,6 +458,7 @@ function render(){
   $('keys').classList.toggle('hide',st.phase==='end');
   const idleK=st.phase==='build'&&st.n===9&&st.ans[9]!=null;
   $('keys').classList.toggle('idle',idleK);
+  $('keys').classList.toggle('auto',st.phase==='mixed');
   acts.classList.toggle('wait',st.phase!=='end'&&!idleK);
 }
 function keys(){
@@ -507,6 +503,8 @@ function press(k){
   if(k==='⌫')st.input=st.input.slice(0,-1);
   else if(st.input.length<3)st.input=(st.input==='0'?'':st.input)+k;
   render();
+  /* mix-up round is quick recall: no OK, judge as soon as enough digits are typed */
+  if(st.phase==='mixed'&&k!=='⌫'&&st.input.length>=String(st.c*st.q[st.qi]).length){st.wait=true;const tok=st;setTimeout(()=>{if(st!==tok)return;st.wait=false;ok();},180);}
 }
 function mixStart(list){
   const a=list.slice();
