@@ -182,6 +182,13 @@ h1,.note{display:none}
 .bigx{font-size:34px}
 .acts .btn.sm{flex:0 0 auto;min-width:56px}
 }
+.goNext{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(39,52,73,.45);padding:20px}
+.goNext>div{background:#fff;border-radius:24px;padding:22px 18px 18px;text-align:center;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.goNext .gm{font-size:46px;line-height:1;color:var(--sun)}
+.goNext p{margin:8px 0 14px;font:600 22px Fredoka,sans-serif}
+.goNext button{display:block;width:100%;min-height:58px;border-radius:29px;border:0;font:600 21px Fredoka,sans-serif;cursor:pointer}
+.goNext .g1{background:#ff7a59;color:#fff;box-shadow:0 4px 0 #d9583a;margin-bottom:10px}
+.goNext .g2{background:#eef3f8;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -226,7 +233,7 @@ const R=window.KK?KK.rec('whatis'):{};R.lv=R.lv||{};if(window.KK)KK.bar();
 const saveLv=()=>{if(st.step in {1:1,2:1,3:1}&&!(R===null)){const v=Math.min(st.lv,6);if(v>(R.lv[st.step]||0)){R.lv[st.step]=v;window.KK&&KK.save();}}};
 const STEPS=[{id:1,name:'Same?'},{id:2,name:'Make'},{id:3,name:'Write'}];
 const PER=6;
-const BUILD=/github\.io$/.test(location.hostname)?'../build-table/index.html':'https://suurilabo.github.io/pngkuku/build-table/';
+const BUILD='../build-table/index.html';
 const PRAISE=['Great job!','Well done!','Wonderful!','You got it!','Super!','Nice thinking!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 const THEMES=[
@@ -390,7 +397,7 @@ function render(){
   $('msg').innerHTML=st.msg||(st.step===2&&st.ph==='make'?T.makeHelp(s):'');$('msg').className='m '+st.mk;
   scene();panel();
   const a=$('acts');let h='';
-  if(st.ph==='fin')h=st.step<3?`<button class="btn main" id="nextStep">${T.nextStep}</button>`:`<a class="btn main" href="${BUILD}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;font-size:17px;padding:0 12px">${T.goBuild} →</a><button class="btn" id="nextStep">${T.again}</button>`;
+  if(st.ph==='fin')h=st.step<3?`<button class="btn main" id="nextStep">${T.nextStep}</button>`:`<button class="btn main" id="goBuild" style="white-space:nowrap;font-size:17px;padding:0 12px">${T.goBuild} →</button><button class="btn" id="nextStep">${T.again}</button>`;
   else if(st.ph==='right')h=`<button class="btn main" id="next">${T.next}</button>`;
   else if(st.step===1)h=`<button class="btn yes" data-a="1">${T.yes}</button><button class="btn no" data-a="0">${T.no}</button>`;
   else if(st.step===2&&st.ph==='make')h=`<button class="btn sm" id="minus" aria-label="Take away a ${s.grp[0]}" ${st.g.length<2?'disabled':''}>−</button><button class="btn main" id="check">${T.check}</button>`;
@@ -400,11 +407,20 @@ function render(){
   if(say!==lastSay&&!calm){lastSay=say;const b=$('bird');b.classList.add('talking');clearTimeout(talkT);talkT=setTimeout(()=>b.classList.remove('talking'),Math.min(3000,500+$('msg').textContent.length*45));}
 }
 function right(msg,big,o){o=o||{};st.ph='right';st.msg=msg;st.mk='good';st.hint=o.hint||null;st.bad=o.bad||null;sfx(big?'fan':'good');render();cheer(big?20:10);}
+function goBuild(){location.href=new URL(BUILD,location.href).href;}
+function showGo(){
+  if(document.querySelector('.goNext'))return;
+  const o=document.createElement('div');o.className='goNext';
+  o.innerHTML=`<div><div class="gm">★★★</div><p>${T.end}<br><small style="font-size:16px">${T.endSub}</small></p><button class="g1" type="button">${T.goBuild} →</button><button class="g2" type="button">${T.again}</button></div>`;
+  o.querySelector('.g1').onclick=goBuild;
+  o.querySelector('.g2').onclick=()=>{o.remove();load(1);};
+  document.body.appendChild(o);
+}
 function nextQ(){
   const m=st.miss;st.n++;
   if(m===0)st.lv++;else if(m>=2&&st.lv>0)st.lv--;
   saveLv();
-  if(st.lv>=PER){fin[st.step]=1;st.ph='fin';st.msg='';sfx('fan');render();cheer(34);return;}
+  if(st.lv>=PER){fin[st.step]=1;st.ph='fin';st.msg='';sfx('fan');render();cheer(34);if(st.step===3)setTimeout(showGo,1600);return;}
   newQ();
   if(m===1){st.msg=T.same1;}else if(m>=2){st.msg=T.easier;}
   render();
@@ -495,6 +511,7 @@ $('acts').addEventListener('click',e=>{
   else if(b.id==='check')checkMake();
   else if(b.id==='minus'){if(st.g.length>1){st.g.pop();st.bad=null;st.msg='';sfx('tap');render();}}
   else if(b.id==='next'){if(st.step===3)seen[3]=1;nextQ();}
+  else if(b.id==='goBuild')goBuild();
   else if(b.id==='nextStep')load(st.step<3?st.step+1:1);
 });
 document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('OK');});
