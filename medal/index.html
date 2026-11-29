@@ -277,6 +277,7 @@ h1,.note{display:none}
 .tbig{margin:0;font:700 clamp(28px,8vw,40px)/1.1 Fredoka,sans-serif;color:var(--mc)}
 .t1 .tbig{color:#e85d04}.t2 .tbig{color:#5c6b7a}.t3 .tbig{color:#b47b00}
 .tsub{margin:8px 0 0;font-weight:700;font-size:18px;line-height:1.35}
+.tsub:empty{display:none}
 .tscore{margin:8px 0 0;font:600 16px Fredoka,sans-serif;color:var(--soft)}
 .ttap{margin:14px 0 0;color:#fff;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s}
 .tnt.ready .ttap{opacity:.85}
@@ -462,9 +463,72 @@ function taunt(){
     if(fails>=3)list.push([`${fails} tries. Still no silver!`,`Are you giving up, ${you}? I bet you are.`]);
     list.push([`Silver? Not today!`,`Silver is for the strong. Are you strong, ${you}?`],[`Hahaha!`,`Kokomo wins again! Come back when you are ready.`]);
   }else{
-    const why=late?`Too slow on ${f}. ${L} seconds is the gold speed.`:`${f} is ${v}, not ${bad}.`;
-    list=[[`Gold? Not yet.`,why],[`Gold is still far away.`,why],[`Only the best get gold.`,why+` Are you the best?`]];
-    if(left<=10)list.push([`So near… still no gold.`,why]);
+    /* gold: not random. The line is chosen by the situation (how many tries, how far, which fact, what kind of mistake),
+       and inside a situation the lines turn over with the number of tries, so a child who tries again and again keeps seeing new ones.
+       Ideas: "not yet" thinking, mistakes as information, count what went right, show progress in numbers,
+       recall past success, give one concrete tip, let the child choose to rest, a playful rival who respects them. */
+    const G=R.g3||(R.g3={miss:{},hist:[]});const kk=key(st.a,st.b);
+    G.miss[kk]=(G.miss[kk]||0)+1;const again=G.miss[kk];
+    G.hist.push(n);if(G.hist.length>12)G.hist.shift();save();
+    const rot=(a,o)=>a[(fails-1+(o||0))%a.length];
+    const best=R.bests[3]||0, avg5=G.hist.slice(-5).reduce((x,y)=>x+y,0)/Math.min(5,G.hist.length);
+    const slump=fails>=6&&!nb&&G.hist.slice(-5).every(x=>x<best-5);
+    const why=late?`Time ran out on ${f} (${L} seconds).`:`${f} = ${v}. You typed ${bad}.`;
+    let kind='',other='';
+    if(!late){const b=+bad;
+      if(b===v+st.a||b===v-st.a||b===v+st.b||b===v-st.b){kind='next';const m=b===v+st.a?st.b+1:b===v-st.a?st.b-1:b===v+st.b?st.a+1:st.a-1;other=b===v+st.a||b===v-st.a?`${st.a} × ${m}`:`${m} × ${st.b}`;}
+      else if(v>9&&b===+String(v).split('').reverse().join(''))kind='swap';
+      else if(Math.abs(b-v)<=2)kind='close';
+      else{for(let i=1;i<=9&&!other;i++)for(let j=1;j<=9;j++)if(i*j===b){other=`${i} × ${j}`;break;}kind=other?'table':'none';}
+    }
+    const prev=G.hist.length>1?G.hist[G.hist.length-2]:0,gain=n-prev,pct=Math.round(n/81*100);
+    const [p1,p2]=[st.a,st.b].sort((x,y)=>x-y),pk=p1+'x'+p2;
+    const MEMO={'7x8':'5, 6, 7, 8: 56 = 7 × 8. The numbers go in order!','6x7':'6 × 7 = 42. Say "six sevens, forty-two" three times.','6x8':'6 × 8 = 48. It is double 6 × 4 = 24.','8x8':'8 × 8 = 64. It is double 8 × 4 = 32.','7x7':'7 × 7 = 49. One less than 50.','6x9':'In the 9s, the two digits add up to 9. 6 × 9 = 54 (5 + 4 = 9).','7x9':'7 × 9 = 63. Take 7 away from 7 × 10 = 70.','8x9':'8 × 9 = 72. Take 8 away from 8 × 10 = 80.','9x9':'9 × 9 = 81. Take 9 away from 9 × 10 = 90.','6x6':'6 × 6 = 36. 5 × 6 = 30, then 6 more.','4x7':'4 × 7 = 28. Double 7 × 2 = 14.','4x8':'4 × 8 = 32. Double 8 × 2 = 16.','3x7':'3 × 7 = 21. 7 × 2 = 14, then 7 more.','3x8':'3 × 8 = 24. 8 × 2 = 16, then 8 more.','4x6':'4 × 6 = 24. Double 6 × 2 = 12.','4x9':'4 × 9 = 36. Take 4 away from 4 × 10 = 40.','3x9':'3 × 9 = 27. Take 3 away from 3 × 10 = 30.'};
+    const memo=MEMO[pk]||(p2===9?`In the 9s: take ${p1} away from ${p1} × 10 = ${p1*10}. That gives ${v}.`:`${f} = ${v}. Swap it: ${st.b} × ${st.a} is the same.`);
+    const easy=[st.a,st.b].some(x=>x===1||x===2||x===5);
+    const L3={
+      first:[[`Welcome to gold.`,`This is the ${L}-second world. Gold is not like silver.`],[`Gold is not easy.`,`Nobody gets it on the first try. Well… almost nobody.`],[`Hehe, your first gold try.`,`How many tries will it take you?`]],
+      mile:{10:[`Try number 10.`,`Only children who keep going get close to gold.`],20:[`Try number 20!`,`Kokomo says: you do not give up. But gold is still mine.`],30:[`30 tries…!`,`You came this far. Now you must take the gold.`],50:[`Try number 50.`,`A child who tries 50 times is not an ordinary child.`],100:[`100 tries…!`,`You will be a legend, ${you}.`]},
+      close3:[[`Only ${left} more…!!`,`Your hand was on it! Kokomo got a little scared.`]],
+      again:[[`${f} again!`,`That is ${again} times. Kokomo knows your weak spot now: ${f}.`],[`${f}, time number ${again}.`,`You stop at the same place because that is your wall. Break it!`],[`${f} got you again!`,`Kokomo's notebook: ${you}'s hard one is ${f}. Say it 100 times with your cards.`],[`${f} is your big boss.`,`Battle number ${again}. Beat the big boss and gold is yours.`]],
+      best:[[`New best: ${n}!`,`But gold is 81. ${left} more to go.`],[`New record, ${n}.`,`Kokomo was a little surprised. Just a little.`],[`Best ${n}. Not bad!`,`If you keep going… no, Kokomo won't say it yet.`]],
+      zero:[[`On question 1?!`,`You are still at the start line, ${you}. Take a deep breath first.`],[`What, finished already?`,`In gold, the first question counts too.`]],
+      early:[[`Only ${n}?`,`Where is the ${you} who won silver?`],[`Too quick!`,`${n} and out. This is not a warm-up.`],[`Still at the start!`,`Gold is a long race. Don't rush the beginning.`]],
+      late:[[`Too slow!`,`In gold there is no time to think. See it and answer.`],[`Tick tock, out.`,`Is ${L} seconds long or short? For gold children it is long.`],[`Time is up.`,`Practise until the answer comes by itself, like a reflex.`],[`Your hand stopped.`,`Gold children do not wait.`]],
+      easy:[[`${f}?!`,`A gold child missing ${f}… Kokomo laughed.`],[`Easy ones are the most dangerous.`,`Never relax, even for a small one.`],[`${f}, really?`,`You know the hard ones… this is the gold trap.`]],
+      next:[[`One step off!`,`${bad} is ${other}. You slipped to the next one.`],[`Close, but no.`,`That is ${other}. Only one group off… but gold allows no slips.`],[`Wrong room!`,`${other} = ${bad}. ${f} lives next door.`]],
+      swap:[[`The digits swapped!`,`${v}, not ${bad}. When you hurry, numbers flip.`],[`Back to front!`,`You knew it, but your finger slipped.`],[`Finger slip?`,`Your head was gold, your finger was silver.`]],
+      close:[[`So close a number…`,`${v} and ${bad}. Near is still wrong in gold.`],[`Near miss!`,`Almost right is zero points in gold.`],[`${bad}? Sorry, ${v}.`,`A tiny difference is what makes gold or silver.`]],
+      table:[[`That is the answer to ${other}!`,`You went to the wrong place in the table in your head.`],[`Another fact got in!`,`${bad} is ${other}. ${f} is ${v}.`],[`A fact moved house!`,`${other} was living in the place of ${f}.`]],
+      none:[[`That number is not in the table.`,`${bad} is not a times table answer. You hurried.`],[`???`,`${bad}… where did that number come from?`]],
+      near10:[[`Only ${left} more.`,`You can see gold now. Just reach out.`]],
+      slump:[[`A bit tired?`,`You have not reached ${best} lately. Resting is a plan too.`],[`Feeling rushed?`,`Say some facts slowly, then come back. Kokomo will wait.`],[`Rest or go on?`,`You choose, ${you}. Either way, the road to gold is still there.`],[`Stop for today?`,`While you sleep, your brain sorts the facts. Tomorrow you will be faster.`],[`Going round in circles?`,`Play another game first. Your hands will feel lighter.`]],
+      cheer:[[`Gold is still far away.`,`…but Kokomo thinks ${you} will get there one day.`],[`Feeling cross?`,`That means you can still grow.`],[`Kokomo knows.`,`After ${fails} tries, your speed is not the same as before.`],[`Not "I can't". "Not yet".`,`You just don't have gold yet.`],[`A mistake is a map.`,`It shows you exactly what to practise.`],[`Hard means you are growing.`,`Easy work does not make your brain stronger.`],[`Remember your silver day.`,`You missed ${R.fails[2]?R.fails[2]+' times':'many times'} then too, and you still won it.`]],
+      push:[[`I thought you had it!`,`Kokomo thought so too. Really.`],[`You nearly made it.`,`You came this far, so next time you can go further.`],[`Believe in yourself.`,`A head that answered ${n} knows the times tables.`],[`So close…`,`Feeling cross is energy for the next try.`],[`Great rhythm!`,`Remember that rhythm. You can do it.`],[`This was real.`,`${n} in a row is not luck.`],[`Shaky hands?`,`Everyone shakes near gold. Gold goes to the ones who keep going.`],[`Only one stopped you.`,`${n} were right. Count those.`],[`You could see the gold gate.`,`Next time, walk through it.`],[`Children who never give up win in the end.`,`Kokomo is a little excited for the day ${you} finishes.`],[`You looked great just now, ${you}.`,`Now just run to the end.`],[`Deep breath.`,`If you don't rush, you can go further.`],[`Heart beating fast?`,`That shows you really tried.`],[`Don't think too much.`,`Your fingers know the facts before your head. Keep the rhythm.`],[`${n} without one mistake.`,`A child who can do that is at the gold door.`],[`Those ${n} do not disappear.`,`They stay in your head. Next time you start from there.`],[`Gold children stopped here many times too.`,`Each stop makes you stronger.`],[`The power for ${left} more is already in you.`,`Just use all of it to the end.`],[`Be strong at the end.`,`Answer the last question like the first one.`],[`Lost focus?`,`Next time, take one deep breath after question 40.`]],
+      prog:[[`${gain} further than last time!`,`You are growing. Numbers don't lie.`],[`You went ${pct}% of the way.`,`${left} to go. Much closer than when you started.`],[`Your recent average is ${Math.round(avg5)}.`,`Compare with your first tries. It is going up.`],[`Your best is ${best}.`,`${81-best} more to gold. Closer every time.`]],
+      tip:[[`${f}: make a plan.`,memo],[`Beat one hard fact.`,memo],[`A secret tip for next time.`,memo]],
+      last:[`I thought you had it…`,`So close.`,`Believe in yourself.`,`Gold is right there.`,`Next time, you can.`,`…so near.`,`You got this far. You can do it.`,`One more time.`,`The finish is in sight.`,`It's not over.`,`It hurts. But you are close.`,`Did you feel the gold?`,`Just a little more.`,`Getting this far is amazing.`,`Your hand can reach it.`,`You are near the gold now.`,`Next time you will be stronger.`,`Only ${left} left. That's all.`,`Kokomo was really scared.`,`The finish is waiting for you.`,`You tried so hard you shook.`,`Too close to give up.`,`Deep breath. Once more.`,`Gold will not run away.`,`You can reach it.`,`You shone today.`,`These ${n} are real.`,`Feeling cross makes gold.`,`You could see the finish line.`,`Save the last step for next time.`],
+      tease:[[`Gold? Not yet.`,`You can stay with silver if you like. Hehe.`],[`Only the best get gold.`,`Are you the best? Or number two?`],[`Kokomo wins!`,`Kokomo guards the gold. Take it if you can.`],[`Gold is still far away.`,`Try number ${fails}, and Kokomo wins again.`],[`Too bad!`,`The gold finish is further than you think.`],[`Hmph.`,`Few children get this far. Even fewer get gold.`]]
+    };
+    let c;
+    if(left<=10&&fails>1){list=[[rot(L3.last),'']];}else{
+    if(fails===1)c=rot(L3.first);
+    else if(L3.mile[fails])c=L3.mile[fails];
+    else if(left<=3)c=rot(L3.close3);
+    else if(nb&&n>0)c=rot(L3.best);
+    else if(n>=41&&fails%4!==0)c=fails%4===2&&gain>0?rot(L3.prog):fails%4===3&&!late?rot(L3.tip):rot(L3.push,fails>>1);
+    else if(again>=2&&!easy)c=again>=3&&fails%2?rot(L3.tip):rot(L3.again);
+    else if(gain>=10&&fails>3)c=rot(L3.prog);
+    else if(n===0)c=rot(L3.zero);
+    else if(n<10)c=rot(L3.early);
+    else if(slump)c=rot(L3.slump);
+    else if(fails%5===0)c=rot(L3.cheer);
+    else if(easy&&!late)c=rot(L3.easy);
+    else if(late)c=rot(L3.late);
+    else if(kind&&fails%2===0)c=rot(L3[kind]);
+    else if(left<=10)c=rot(L3.near10);
+    else c=rot(L3.tease);
+    list=[[c[0],why+'<br>'+c[1]]];}
   }
   let k=list.filter(x=>x[0]!==lastTaunt);if(!k.length)k=list;const c=k[Math.floor(Math.random()*k.length)];lastTaunt=c[0];big=c[0];sub=c[1];
   const o=document.createElement('div');o.className='tnt t'+t;o.style.setProperty('--mc',MC[t]);
