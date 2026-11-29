@@ -199,7 +199,7 @@ h1,.note{display:none}
 <script src="../store.js"></script>
 <script>
 {
-const TABLES=[3,4,5,6,7,8,9];
+const TABLES=[5,3,4,6,7,8,9];
 const PRAISE=['Great job!','Well done!','Wonderful!','You got it!','Super!','Nice thinking!'];
 const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
 const T={
@@ -340,12 +340,6 @@ const SFX={
 };
 function sfx(n){if(soundOn&&SFX[n])SFX[n]();}
 function sndIcon(){const b=$('snd');b.setAttribute('aria-pressed',soundOn);b.setAttribute('aria-label',soundOn?'Sound on':'Sound off');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--soft)"/>${soundOn?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/>'}</svg>`;}
-function speak(){
-  if(!soundOn||!window.speechSynthesis)return;
-  try{speechSynthesis.cancel();const txt=($('task').textContent+' '+$('msg').textContent).replace(/×/g,' times ').trim();const u=new SpeechSynthesisUtterance(txt);u.lang='en-AU';u.rate=.9;u.pitch=1.15;
-    const v=speechSynthesis.getVoices().find(x=>/^en/.test(x.lang));if(v)u.voice=v;
-    const b=$('bird');b.classList.add('talking');u.onend=()=>b.classList.remove('talking');speechSynthesis.speak(u);}catch(e){}
-}
 function cheer(n){
   if(calm)return;
   const fx=$('fx'),bird=$('bird').getBoundingClientRect(),cols=['#ff7a59','#ffb703','#2fa86b','#4aa3df','#ff8fa3'];
@@ -368,7 +362,7 @@ $('acts').addEventListener('click',e=>{if(e.target.id==='again'){st.cut=null;st.
 document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('OK');});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('btt-sound',soundOn?'on':'off')}catch(e){}sndIcon();if(soundOn)sfx('pop');});
 sndIcon();
-load(3,3);
+load(TABLES[0],3);
 }
 </script>
 </body>
