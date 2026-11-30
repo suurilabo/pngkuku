@@ -198,6 +198,8 @@ h1,.note{display:none}
 .hrow{display:flex;align-items:center;justify-content:center;gap:14px;min-height:30px}
 .hrow .num{font:600 22px Fredoka,sans-serif;color:#1f6f66}
 .hrow .num b{font-size:28px}
+.secs{font:600 18px Fredoka,'M PLUS Rounded 1c',sans-serif;color:#b47b00;margin-top:-2px}.secs b{font-size:26px}
+@media(prefers-reduced-motion:no-preference){.secs.chg{animation:secpop .7s ease-out}@keyframes secpop{0%{transform:scale(1.8);color:#e63946}100%{transform:none}}}
 .tbar{position:relative;width:100%;max-width:380px;height:22px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 2px #bfe3dc;margin-top:4px}
 .tbar .fill{position:absolute;left:3px;top:3px;bottom:3px;width:calc(100% - 6px);border-radius:8px;background:#2fa86b;animation:drain linear forwards}
 @keyframes drain{0%{width:calc(100% - 6px);background:#2fa86b}55%{background:#ffb703}80%{background:#ff7a59}100%{width:0;background:#e63946}}
@@ -342,18 +344,19 @@ if(window.KK)KK.bar();
 const save=()=>{R.best=Math.max(R.bests[1],R.bests[2],R.bests[3]);window.KK&&KK.save();};
 /* Three challenges. Each one opens when the one before is passed.
    Bronze: 30 questions, 3 hearts, no clock. Easy first, harder in the second half.
-   Silver: 81 in a row, hard from the start, 8 s each, 6 s from question 25, 4 s from 60, 3 s from 70. A mistake starts it again.
-   Gold:   81 in a row, hard from the start, the clock gets shorter: 5 s, then 4 s from question 30, 3 s from 60, 2 s from 70. */
+   Silver: 81 in a row. 6 s each, 4 s from question 13, 3 s from 30, 2 s from 50, 1.5 s from 70. A short break when the clock changes. A mistake starts it again.
+   Gold:   81 in a row. 5 s, 3 s from question 13, 2 s from 30, 1.5 s from 50, 1.3 s from 70. No break: the seconds are shown under the answer box. */
 const TIERS=[null,
   {goal:30,lives:3,limit:()=>0},
-  {goal:81,lives:1,limit:n=>n<24?8:n<59?6:n<69?4:3},
-  {goal:81,lives:1,limit:n=>n<29?5:n<59?4:n<69?3:2}
+  {goal:81,lives:1,limit:n=>n<12?6:n<29?4:n<49?3:n<69?2:1.5},
+  {goal:81,lives:1,limit:n=>n<12?5:n<29?3:n<49?2:n<69?1.5:1.3}
 ];
 const MC=['','#cd7f32','#9aa5b1','#ffb703'],MN=['','Bronze','Silver','Gold'];
 const HARD=['6x7','7x6','6x8','8x6','7x7','7x8','8x7','7x9','9x7','8x8','8x9','9x8','6x9','9x6','4x7','7x4','4x8','8x4','6x6','9x9','3x7','7x3','3x8','8x3','4x6','6x4','3x9','9x3','4x9','9x4'];
 const T={
   home:'Pick a challenge. Each medal opens the next one.',
-  rule:['30 questions. You have <b>3 hearts</b>. No clock.','<b>81 in a row.</b> The clock gets faster: 8, 6, 4, 3 seconds. One mistake: start again.','<b>81 in a row.</b> The clock gets faster: 5, 4, 3, 2 seconds.'],
+  secs:L=>`<b>${L}</b> second${L===1?"":"s"} each`,
+  rule:['30 questions. You have <b>3 hearts</b>. No clock.','<b>81 in a row.</b> The clock gets faster: 6, 4, 3, 2, 1.5 seconds. One mistake: start again.','<b>81 in a row.</b> The clock gets faster: 5, 3, 2, 1.5, 1.3 seconds.'],
   locked:m=>`Get the ${MN[m-1].toLowerCase()} medal first.`,
   passed:'Passed!', best:b=>`Best: ${b}`,
   play:(t,n)=>t===3?'Gold challenge.':t===2?'Silver challenge.':n<15?'No hurry. Think and answer.':'Harder ones now!',
@@ -387,8 +390,8 @@ function pool(t,n){
 function weight(t,n,k,a,b){
   let w=1+3*(R.weak[k]||0);const hard=HARD.includes(k);
   if(t===1&&n>=15&&hard)w+=2+ (n>=22?3:0);
-  if(t===2)w+=hard?3:0;
-  if(t===3)w=hard?w+6:(a<=2||b<=2?w*.25:w);
+  if(t===2){w+=hard?3:0;if(a===2||b===2)w*=.25;else if(a===5||b===5)w*=.5;}
+  if(t===3)w=hard?w+6:(a<=2||b<=2||a===5||b===5?w*.1:w);
   if(b===1)w*=.3;
   return w;
 }
@@ -406,6 +409,7 @@ function ask(){
   st.recent.push(key(a,b));if(st.recent.length>6)st.recent.shift();
   clearTimeout(timerT);const L=TIERS[st.t].limit(st.n);
   /* when the clock changes (or starts), pause: show the new time and count 3, 2, 1 */
+  if(st.t===3&&L&&st.lastL&&L!==st.lastL){st.lastL=L;st.chg=1;}
   if(L&&L!==st.lastL){const first=!st.lastL;st.lastL=L;st.ph='rest';st.restL=L;st.restFirst=first;st.cd=3;render();sfx('tick');
     const tok=st,step=()=>{if(st!==tok||st.ph!=='rest')return;st.cd--;if(st.cd>0){countDown();sfx('tick');restT=setTimeout(step,900);}else{st.cd=0;countDown();sfx('pop');restT=setTimeout(go,500);}};
     restT=setTimeout(step,1300);return;}
@@ -415,7 +419,7 @@ let restT=0;
 function go(){
   st.ph='play';st.t0=performance.now();const L=TIERS[st.t].limit(st.n);
   clearTimeout(timerT);if(L)timerT=setTimeout(()=>{if(st.ph==='play')miss('late');},L*1000);
-  render(true);
+  render(true);st.chg=0;
 }
 function countDown(){const e=$('cd');if(e){e.textContent=st.cd||T.goNow;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}}
 function start(t){
@@ -426,6 +430,7 @@ function start(t){
 }
 function miss(why){
   clearTimeout(timerT);
+  if(noStop()){const k=key(st.a,st.b);R.weak[k]=Math.min(5,(R.weak[k]||0)+2);save();st.n++;if(st.n>=TIERS[st.t].goal){st.n--;correct();return;}st.say=`Debug: ${st.a}×${st.b}=${st.a*st.b} (${why==='late'?'too slow':'wrong'}). Going on.`;st.sayAt=performance.now();sfx('try');ask();return;}
   const k=key(st.a,st.b);R.weak[k]=Math.min(5,(R.weak[k]||0)+2);st.why=why;
   st.bad=st.input;st.lives--;
   if(st.lives>0){st.due.push({k,at:st.n+5});st.ph='oops';save();sfx('try');render();return;}
@@ -584,7 +589,7 @@ function stage(fresh){
     return;}
   const g=TIERS[st.t].goal,L=TIERS[st.t].limit(st.n);
   if(st.ph==='play'){
-    el.innerHTML=`<div class="track">${track(st.n,g,st.t)}</div>${hearts()}<div class="qcard">${st.a} × ${st.b} = <span class="box on">${st.input||'&nbsp;'}</span></div>${L?`<div class="tbar" aria-hidden="true"><div class="fill" id="bar"><span class="rider">${rider()}</span></div></div>`:''}<div class="count" id="cnt">${countHtml()}</div>`;
+    el.innerHTML=`<div class="track">${track(st.n,g,st.t)}</div>${hearts()}<div class="qcard">${st.a} × ${st.b} = <span class="box on">${st.input||'&nbsp;'}</span></div>${st.t===3&&L?`<div class="secs${st.chg?' chg':''}">${T.secs(L)}</div>`:''}${L?`<div class="tbar" aria-hidden="true"><div class="fill" id="bar"><span class="rider">${rider()}</span></div></div>`:''}<div class="count" id="cnt">${countHtml()}</div>`;
     flashWord();
     if(L){const bar=$('bar'),gone=fresh?0:Math.min(L,(performance.now()-st.t0)/1000);bar.style.animationDuration=L+'s';bar.style.animationDelay=(-gone)+'s';}
     return;}
@@ -704,6 +709,11 @@ $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem
 sndIcon();
 render();
 /* debug: jump close to the end of a run to test the medal scenes */
+/* debug: a wrong or late answer does not stop the run (only while the debug button is on) */
+function noStop(){try{return !!document.querySelector('.kkd-btn')&&sessionStorage.getItem('kk-nostop')==='1';}catch(e){return false;}}
+function noStopBadge(){let e=document.getElementById('nostop');if(noStop()){if(!e){e=document.createElement('div');e.id='nostop';e.textContent='No-stop mode: ON';e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top));z-index:60;background:#c00;color:#fff;font:700 12px system-ui,sans-serif;padding:3px 10px;border-radius:8px;pointer-events:none';document.body.appendChild(e);}}else if(e)e.remove();}
+setTimeout(noStopBadge,50);
+if(window.KK&&KK.dbgAdd)KK.dbgAdd('Keep going after a mistake (on/off)',()=>{try{sessionStorage.setItem('kk-nostop',noStop()?'0':'1');}catch(e){}noStopBadge();});
 if(window.KK&&KK.dbgAdd)KK.dbgAdd('Jump to last 2 questions',()=>{if(st.ph==='play'||st.ph==='rest'){st.n=TIERS[st.t].goal-2;st.lastL=TIERS[st.t].limit(st.n);render();}});
 }
 </script>
